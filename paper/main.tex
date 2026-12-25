@@ -1,0 +1,1313 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\OF}{\mathcal{O}_F}
+\newcommand{\dimH}{\dim_{\mathrm{H}}}
+\newcommand{\dimB}{\dim_{\mathrm{B}}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calQ}{\mathcal{Q}}
+\newcommand{\Haar}{\mathfrak{m}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Positive-Characteristic Erd\H{o}s--Volkmann Subrings and Entropic Approximate Subrings]{The Positive-Characteristic Erd\H{o}s--Volkmann Subring Theorem, Multi-Step Flag Obstructions, and BSG-Free Entropic Approximate Subrings over $\mathbb{F}_q((t))$}
+
+\author{FWB1997}
+\thanks{Developed with AI-assisted mathematical proof development, Lean~4.36.0 formalization, and deterministic finite-ring verification; see Section~\ref{sec:verification} for exact verification boundaries and transparent authorship attribution.}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We establish the complete topological and Hausdorff-dimension classification of analytic (more generally, universally measurable) subrings of positive-characteristic local fields $K = \Fq((t))$ ($q = p^f$, every prime $p \ge 2$), and develop a complementary finite-scale obstruction atlas and Balog--Szemer\'edi--Gowers-free (BSG-free) entropic approximate-subring theory over the truncated rings $R_m = \Fq[t]/(t^m)$. First, combining ultrametric Marstrand $1$-energy projection and ultrametric Steinhaus estimates with inseparable collapse $K^{p^r} \subseteq F_{\mathrm{sep}}$ and F.~K.~Schmidt's valuation rigidity (with zero Baire-category assumptions), we prove unconditionally that every finite-index subfield $F \subseteq K$ is closed and that every analytic or universally measurable subring $R \subseteq K$ either satisfies $\dimH(R) = 0$ (where $\overline{\Frac(R)}$ may still equal $K$, witnessed by $\Fq[t]$ and explicit uncountable $F_\sigma$ sparse-gap subrings) or is an open (hence automatically closed) subring of its closed finite-index fraction field $F = \Frac(R)$, yielding $\dimH(R) = \dimH(F) = 1/[K:F] = e/(fd) \in \{1/n : n \ge 1\}$ and ruling out all positive-dimension non-closed analytic subrings. Second, we expose a sharp finite-scale phase transition in $R_m$: ascending ideal-flag subrings $\sum_{j=1}^r \varpi_{F_j}^{n_j}\mathcal{O}_{F_j} \pmod{t^m}$ (including the uniform $(1/2)$-Frostman $2$-step flag subring $\Fq[[t^2]]/(t^m) + t^{\lfloor m/2 \rfloor} R_m$ of dimension $\approx 3/4$), arbitrary-density square-zero submodule subrings, exact four-way multiplicative stabilizer collapse of $\Fq[[t^2]]/(t^m) \oplus \Fp t$, and shifted-subring doubling contrasts demonstrate why infinite-scale rigidity fails at finite precision; we quantify the $m \to \infty$ transition via Frobenius residue lifting and a generalized non-surjective Brauer--Frobenius coin conductor yielding sharp $\sqrt{\eta m}$ Chabauty rigidity. Third, we prove an exact five-line zero-divisor-compatible entropic approximate-stabilizer inequality $\Phi_H(b)\log p \le (H(X + b X') - H(X)) + 2\, d[X; U_H]$ (constants $1$ and $2$) and homomorphism Ruzsa contraction $d[\phi(A);\phi(B)] \le d[A;B]$, bypassing BSG, dyadic level sets, and unit-support restrictions to prove an unconditional half-mass direct affine twisted-tree classification $B^* \in \calT_{d,e,\gamma}(\lceil \delta_0 m \rceil)$ ($df/e \ge 2$, $e/(df) \ge \kappa/2$) for Frostman entropic approximate subrings in $R_m$, together with unconditional generator-escaped and uniform $t$-adic Cantor expansion corollaries. The finite-ring obstruction atlas, Frobenius/Brauer conductor theory, BSG-free entropic engine (both all-primes and characteristic-$2$ forms), and auxiliary finite-scale/algebraic lemmas supporting Section~\ref{sec:analytic} are machine-verified in Lean~4.36.0 (\texttt{CharpEVSubrings}, $6{,}088$ lines across $6$ files, $53$ theorems audited via \texttt{\#print axioms}, zero \texttt{sorry}, standard axioms only) alongside eight deterministic zero-seed Python controls (C1--C8).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Background and positioning}
+
+The Erd\H{o}s--Volkmann ring conjecture~\cite{EV66} asked whether $\RR$ contains a Borel subring of Hausdorff dimension
+strictly between $0$ and $1$. After Falconer excluded $(1/2,1)$~\cite{Fal84} and early non-archimedean studies examined
+profinite rings and pro-$p$ groups~\cite{Abe94,BS97}, the real conjecture was settled independently by Edgar and
+Miller~\cite{EM03} and by Bourgain~\cite{Bou03}. Bourgain's discretized sum-product
+method~\cite{Bou03,Bou10,BKT04,BGK06} inaugurated a broad quantitative theory of approximate subrings, projections, and
+expansion across archimedean and non-archimedean local
+fields~\cite{Tao09,BJ14,He19,GKZ21,HdS22,LSG22,Sal22,Ars24,dS24,BP25,She26}.
+
+Over a positive-characteristic local field $K = \Fq((t))$ ($q = p^f$, $p$ prime, $f \ge 1$), the problem differs
+sharply from $\RR$ and $\QQ_p$. Unlike $\RR$ and $\QQ_p$, the field $K$ contains infinitely many proper closed subfields
+$F \subsetneq K$ of finite index $[K:F] = d \ge 2$---such as $\Fq((t^d))$ and $E((t))$ for proper subfields
+$E \subsetneq \Fq$---each an analytic (indeed closed) subring of Hausdorff dimension $1/d \in (0,1)$, so the naive
+``$0$ or $1$'' dichotomy fails immediately.
+
+Equally importantly, we position our results soberly relative to existing descriptive-set-theoretic and discretized sum-product methods.
+Edgar and Miller's minimal-$k$ algebraic elimination argument combined with Pettis's category
+theorem~\cite{EM03,Kec95} already yields closedness phenomena for analytic subrings of $K = \Fq((t))$, while the closedness of finite-index subfields of $K$ follows from purely inseparable descent together with F.~K.~Schmidt's classical completeness rigidity theorem~\cite{Sch33}. However, whereas in $\RR$ or $\QQ_p$ the prime subfield is infinite and forces an open additive subgroup of a subring to generate a global neighborhood, in $K = \Fq((t))$ the prime field $\Fp$ is finite; this prevents global openness in $K$ and permits an infinite hierarchy of proper closed subfields of arbitrarily small dimension $1/d$.
+
+At the quantitative finite-scale level, we also highlight the exact hypothesis and scope tradeoffs of our main finite-ring classification (Theorem~\ref{thm:entropic-ring}) relative to characteristic-zero discretized sum-product theorems~\cite{Bou03,Bou10,He19,dS24}: Theorem~\ref{thm:entropic-ring}(b) assumes all-scale max-ball $\kappa$-Frostman regularity across every $1 \le \ell \le m$ and controls the sum-product entropy functional $H(X + YZ) - H(X)$ (which avoids multiplicative-to-additive conversion and single-scale non-concentration issues), and relies specifically on positive characteristic because $(R_m, +) \cong \Fp^{fm}$ has bounded torsion $p$ for the entropic Polynomial Freiman--Ruzsa theorem~\cite{GGMT25,GGMT26,Lia24} (yielding sharp $C_{\mathrm{PFR}} = 6$ in characteristic~$2$ and polynomial $C_{\mathrm{PFR}} = 128 p^3$ for general primes $p \ge 2$). These features motivate the two-level program of this paper:
+\begin{enumerate}
+\item \emph{Continuous analytic rigidity.} We give a self-contained valuation-theoretic proof (via Lemma~\ref{lem:fk-schmidt} after F.~K.~Schmidt~\cite{Sch33}, ultrametric Marstrand--Steinhaus energy estimates, and a $6$-line self-contained closed-subring classification Lemma~\ref{lem:closed-subring-open-in-frac}) classifying all analytic and universally measurable subrings $R \subseteq K$, extending Edgar--Miller~\cite{EM03} to positive-characteristic local fields.
+\item \emph{Finite-scale phase transition and BSG-free entropic classification.} In the truncated polynomial rings
+$R_m := \Fq[t]/(t^m) \cong \OK / t^m\OK$, exact subrings exhibit rich obstructions---multi-step ideal flags, arbitrary
+square-zero submodules, exact-stabilizer collapse, and non-monomial or shifted structures (Proposition~\ref{prop:obstruction-atlas})---that vanish in the
+$m \to \infty$ Chabauty limit (Proposition~\ref{prop:frobenius-coin}) yet defeat single-scale quantization, $t$-shift doubling, and exact-stabilizer methods.
+To classify \emph{entropic approximate subrings} in $R_m$, we build a Balog--Szemer\'edi--Gowers-free (BSG-free),
+zero-divisor-safe approximate-stabilizer engine (Theorem~\ref{thm:entropic-ring} and Corollary~\ref{cor:entropic-expansion}) combining entropic PFR over finite-characteristic
+groups~\cite{GGMT25,GGMT26,PFRLean} with the sub-half twisted-tree
+framework~\cite{CharpSP26,CharpProj26,CharpEnt26}.
+\end{enumerate}
+
+\subsection{Notation}
+
+Throughout, $q = p^f$ is a prime power, $K = \Fq((t))$ carries the normalized valuation $v_t \colon K \to \ZZ \cup \{\infty\}$
+and ultrametric $|x| = q^{-v_t(x)}$, and $\OK = \Fq[[t]]$ is its valuation ring, normalized so that $\dimH(\OK) = 1$.
+For $m \ge 1$, set $R_m := \Fq[t]/(t^m)$ with canonical projections $\rho_m \colon \OK \to R_m$ and
+$\pi_\ell \colon R_m \to R_\ell$ ($0 \le \ell \le m$). For an additive subgroup ($\Fp$-subspace) $H \le (R_m, +)$ and
+$x \in R_m$, define the additive approximate-stabilizer defect
+\[
+\Phi_H(x) := \dim_{\Fp}(H + xH) - \dim_{\Fp}(H).
+\]
+For discrete random variables $A, B$ in a finite abelian group $(G,+)$, $H(A)$ denotes Shannon entropy in nats ($\log$),
+$d[A;B] := H(A'-B') - \tfrac{1}{2}H(A') - \tfrac{1}{2}H(B')$ (with $A',B'$ independent copies) is the entropic Ruzsa
+distance, and $U_H$ is uniform on $H \le G$. Following~\cite{CharpSP26,CharpProj26,CharpEnt26}, $\calT_{d,e,\gamma}(k)$
+denotes the family of affine twisted trees in $R_k$ with ramification degree $d$, residue degree $e$, and twist
+parameter $\gamma$, modeling finite-scale shadows of proper closed subfields (normalized dimension $e/(df)$).
+
+\subsection{Main results}
+
+Our first theorem completely classifies analytic and universally measurable subrings of $K = \Fq((t))$.
+
+\begin{theorem}[Analytic Subring Rigidity]\label{thm:analytic-classification}
+Let $K = \Fq((t))$ with $q = p^f$.
+\begin{enumerate}
+\item[(a)] \emph{(Unconditional closedness of finite-index subfields, after F.~K.~Schmidt~\cite{Sch33}.)} Every subfield $F \subseteq K$ with
+$[K:F] < \infty$ is closed in $K$; in particular, $F$ is a complete local field with valuation ring $\OF = F \cap \OK$
+and Hausdorff dimension $\dimH(F) = \dimH(\OF) = 1/[K:F]$.
+\item[(b)] \emph{(Complete dichotomy.)} Let $R \subseteq K$ be an analytic (more generally, universally measurable)
+subring, not necessarily unital or bounded. Then either $\dimH(R) = 0$ (in which case $\overline{\Frac(R)}$ may still
+equal $K$, e.g.\ for $R = \Fq[t]$ and explicit uncountable $\dimH = 0$ $F_\sigma$ subrings), or $F := \Frac(R)$ is a
+closed subfield of $K$ of finite index $[K:F] = (f/e)d < \infty$ ($e \mid f$, $d \ge 1$) and $R$ is an open (hence also
+closed) subring of $F$. In the latter case, $R$ contains $\varpi_F^N \OF$ for some uniformizer $\varpi_F$ of $F$ and
+integer $N \ge 0$, has positive Haar measure in $F$, satisfies
+\[
+\dimH(R) = \dimH(F) = \dimH\bigl(\overline{\Frac(R)}\bigr) = \frac{1}{[K:F]} = \frac{e}{fd} \in \Bigl\{\frac{1}{n} : n \in \NN_{\ge 1}\Bigr\},
+\]
+and equals $F$ whenever $R$ is unbounded (while $R \subseteq \OF$ whenever $R$ is bounded).
+\end{enumerate}
+\end{theorem}
+
+In sharp contrast to Theorem~\ref{thm:analytic-classification}, finite-precision rings $R_m = \Fq[t]/(t^m)$ exhibit
+exact and approximate subring obstructions that invalidate naive dimension-quantization, single-shift doubling, and
+exact-stabilizer heuristics.
+
+\begin{proposition}[Finite-Scale Obstruction Atlas over $R_m$]\label{prop:obstruction-atlas}
+Let $q = p^f$ and $R_m = \Fq[t]/(t^m)$.
+\begin{enumerate}
+\item[(a)] \emph{(Ascending ideal-flag subrings and non-ideal failure.)} For any ascending chain of closed subfields
+$F_1 \subseteq F_2 \subseteq \dots \subseteq F_r \subseteq K$ with uniformizers $\varpi_{F_j}$ and integers
+$n_j \ge 0$, the sum $\sum_{j=1}^r \varpi_{F_j}^{n_j}\mathcal{O}_{F_j} \pmod{t^m}$ is an exact subring of $R_m$ (unital
+whenever $n_1 = 0$). In particular, the $2$-step flag subring
+\[
+S_{\mathrm{flag}}(m) := \Fq[[t^2]]/(t^m) + t^{\lfloor m/2 \rfloor} R_m \subseteq R_m
+\]
+is an exact unital subring of cardinality $q^{\lceil \lfloor m/2 \rfloor / 2 \rceil + m - \lfloor m/2 \rfloor}$, is
+uniformly $(1/2)$-Frostman across every scale $0 \le \ell \le m$, and is closed under addition and multiplication
+\textup{(}with $H(X+X') - H(X) = H(X+YZ) - H(X) = 0$ for i.i.d.\ $X, X', Y, Z \sim \Unif(S_{\mathrm{flag}}(m))$\textup{)}.
+Conversely, dropping the ideal hypothesis fails: $\Fq[[t^4]] + t\Fq[[t^2]] \pmod{t^{10}}$ is not closed under
+multiplication (it contains $t$ but not $t^2$).
+\item[(b)] \emph{(Square-zero submodule subrings and Dead-End~2.)} For any integer $a \ge 1$ and any $\Fq$-subspace
+$W \subseteq t^a R_m / t^{2a} R_m$ (lifted to $t^a R_m$), the set $\Fq + W + t^{2a} R_m$ is an exact unital subring of
+$R_m$. Furthermore, for every $m \ge 6$, the exact unital subring $S_m := \Fq + t^{\lfloor m/3 \rfloor} R_m \subseteq R_m$
+satisfies $|S_m + t S_m| = q |S_m|$.
+\item[(c)] \emph{(Four-way stabilizer collapse vs.\ approximate stabilizer.)} Let
+$H_m := \Fq[[t^2]]/(t^m) \oplus \Fp t \le (R_m, +)$ for $m \ge 3$. Its exact multiplicative stabilizer
+$\Stab_{R_m}(H_m) := \{x \in R_m : x H_m \subseteq H_m\}$ has cardinality
+\[
+|\Stab_{R_m}(H_m)| =
+\begin{cases}
+p^3, & m = 3,\; f = 1,\\
+pq,  & m = 3,\; f \ge 2,\\
+p,   & m \ge 4 \text{ even},\\
+pq,  & m \ge 5 \text{ odd},
+\end{cases}
+\]
+whereas its approximate-stabilizer defect satisfies $\Phi_{H_m}(x) \le 1$ for every $x \in \Fq[[t^2]]/(t^m)$.
+\item[(d)] \emph{(Non-monomial subrings and exact shifted-subring entropy.)} Over $\FF_2$, the non-monomial unital
+subring $\FF_2[[t^2+t^3]]/(t^m) \subseteq \FF_2[t]/(t^m)$ has cardinality $2^{\lceil m/2 \rceil}$, every nonzero
+element (and every difference of distinct elements) has even valuation, and for all $m \ge 4$ it contains $t^2+t^3$,
+omits $t^2$, fails to lie in $\FF_2[[t^2]]/(t^m)$, and intersects $\FF_2[[t^2]]/(t^m)$ in asymptotic dimension $1/4$. Moreover, for the shifted
+subring $A_m := t\Fq[[t^2]]/(t^m)$ ($m \ge 3$) and i.i.d.\ $X,Y,Z \sim \Unif(A_m)$, additive doubling vanishes
+($H(X+Y) - H(X) = 0$) and $H(X \cdot Y) \le H(X)$, while setting $d_m := \lceil m/2 \rceil - 1$,
+\[
+H(X + YZ) - H(X) = H(YZ) \in \bigl[(1 - q^{-1})\, d_m \log q,\; d_m \log q\bigr].
+\]
+\end{enumerate}
+\end{proposition}
+
+The gap between finite precision and Theorem~\ref{thm:analytic-classification} is governed quantitatively by a Frobenius
+residue lift and a generalized Brauer--Frobenius coin conductor, yielding the sharp $\sqrt{\eta m}$ top-scale threshold
+and recovering subfield rigidity in the Chabauty limit.
+
+\begin{proposition}[Frobenius Lift, Generalized Conductor, and Chabauty Rigidity]\label{prop:frobenius-coin}
+Let $S \subseteq R_m$ be a unital subring \textup{(}so $1 \in S$, and $E_0 := \pi_1(S) \subseteq \Fq$ is a subfield of
+order $p^{e_0}$ with $e_0 \mid f$\textup{)}, and let $\Gamma(S) := \{v_t(x) : x \in S \setminus \{0\}\}$ be its
+truncated valuation semigroup.
+\begin{enumerate}
+\item[(a)] \emph{(Frobenius residue lift.)} For every integer $r \ge 1$ with $p^{e_0 r} \ge m$ and every $x \in S$, the
+Frobenius power $x^{p^{e_0 r}}$ equals the canonical constant lift of $\pi_1(x)$ in $R_m$ and lies in $S$. In
+particular, $E_0 \subseteq S$.
+\item[(b)] \emph{(Brauer--Frobenius and Generalized Non-Surjective Conductors.)} Suppose
+$a_1, \dots, a_r \in \Gamma(S) \cap [1, m-1]$ satisfy $\gcd(a_1, \dots, a_r) = 1$, set $d_j := \gcd(a_1, \dots, a_j)$,
+and define Brauer's inductive conductor bound~\cite{Bra42}
+\[
+B_r := \sum_{j=2}^r a_j \Bigl(\frac{d_{j-1}}{d_j} - 1\Bigr) \le L(L-1) \quad (\text{when } 1 \le a_i \le L,\; B_1 := 0).
+\]
+If $S \bmod t = \Fq$, then $t^{\min(m, B_r)} R_m \subseteq S$ (and this quadratic bound is sharp:
+$\Fq[[t^a, t^{a+1}]]/(t^m)$ omits $t^{a(a-1)-1}$ whenever $m \ge a(a-1)$). More generally, without any residue
+surjectivity assumption, if $S$ contains $f$ elements of a common valuation $N \ge 0$ whose leading coefficients form
+an $\Fp$-basis of $\Fq$ together with elements of coprime positive valuations $a_1,\dots,a_r \in \Gamma(S)$, then
+\[
+t^{\min(m, N + B_r)} R_m \subseteq S.
+\]
+\item[(c)] \emph{(Sharp $\sqrt{\eta m}$ dichotomy and Chabauty limit classification.)} For every $\eta \in (0,1)$, a
+subring $S \subseteq R_m$ with $|S| \le q^{(1-\eta)m}$ cannot simultaneously satisfy $S \bmod t = \Fq$ and
+$\gcd(\Gamma(S) \cap [1, \lfloor \sqrt{\eta m} \rfloor]) = 1$. Consequently, identifying each exact subring
+$S_m \subseteq R_m$ with its preimage $\rho_m^{-1}(S_m) \le \OK$, if $S_\infty \subseteq \OK$ is any Chabauty limit of
+a sequence $\rho_{m_k}^{-1}(S_{m_k})$ with $m_k \to \infty$ and $|S_{m_k}| \le q^{(1-\eta)m_k}$ for a fixed $\eta > 0$,
+then either $S_\infty$ is finite, or $\Frac(S_\infty) \subsetneq K$ is the unique minimal closed subfield of $K$
+containing $S_\infty$ (necessarily of finite index $2 \le [K : \Frac(S_\infty)] < \infty$).
+\end{enumerate}
+\end{proposition}
+
+Our main quantitative theorem upgrades exact-subring rigidity to \emph{entropic approximate subrings} in $R_m$,
+operating directly on arbitrary distributions---including zero-divisors---without any BSG step or unit restriction.
+
+\begin{theorem}[BSG-Free Entropic Approximate-Subring Classification]\label{thm:entropic-ring}
+Let $q = p^f$, let $m \ge 1$, and let $X, X', Y, Z$ be i.i.d.\ $R_m$-valued random variables.
+\begin{enumerate}
+\item[(a)] \emph{(Zero-divisor approximate-stabilizer bound and homomorphism contraction.)}
+\begin{enumerate}
+\item[(i)] For every additive subgroup $H \le (R_m, +)$ and every $b \in R_m$ (units and zero-divisors alike),
+\[
+\Phi_H(b)\log p \le \bigl(H(X + b X') - H(X)\bigr) + 2\, d[X; U_H].
+\]
+\item[(ii)] For any homomorphism $\phi \colon G_1 \to G_2$ of finite abelian groups and independent random variables
+$A, B$ in $G_1$, we have $d[\phi(A); \phi(B)] \le d[A; B]$. In particular, for every $0 \le \ell \le m$ and
+$H \le (R_m, +)$,
+\[
+\log |\pi_\ell(H)| \ge H(\pi_\ell(X)) - 2\, d[X; U_H].
+\]
+\end{enumerate}
+\item[(b)] \emph{(Unconditional half-mass direct affine twisted-tree classification.)} Set $C_{\mathrm{PFR}} := 6$ in
+characteristic~$2$ ($p = 2$, $\sigma_2 = 1$, $C_2 = 6$) and $C_{\mathrm{PFR}} := 2 \cdot 64 p^3 = 128 p^3$ for every
+prime $p \ge 2$ ($\sigma_p = 2$, $C_p = 64 p^3$), and put $K_p := 2 + 2 C_{\mathrm{PFR}}$. Given $\kappa \in (0,1]$
+and $\eta > 0$, define
+\[
+  r_0 := \lfloor 4/\kappa \rfloor,\qquad
+  r_1 := \lceil 3/\kappa \rceil,\qquad
+  u_{\mathrm{fac}} := f(4r_0 + 2) + r_0 + r_1,\qquad
+  r_{\mathrm{tot}} := 2r_0 + 2r_1 + (f - 1)(8r_0 + 1),
+\]
+and set the explicit constants (Table~\ref{tab:params})
+\[
+  \delta_0 := \frac{\min(\eta/8,\, 1/2)}{u_{\mathrm{fac}}},
+  \qquad
+  c_{\mathrm{ent}} := \min\Bigl(\frac{\kappa \eta}{64 C_{\mathrm{PFR}}},\; \frac{\kappa \eta^2}{256 f r_{\mathrm{tot}} (2 + 2 C_{\mathrm{PFR}})}\Bigr).
+\]
+Whenever $m \ge 1$ and $\varepsilon \in \RR$ satisfy the single explicit slack inequality
+\begin{equation}\label{eq:eps-slack}
+  \varepsilon m + 2 \le \frac{\kappa^2 \delta_0}{20}\, m
+\end{equation}
+and $X$ satisfies:
+\begin{itemize}
+\item $\max_{a \in R_\ell} \mathbb{P}(\pi_\ell(X) = a) \le q^{-\kappa \ell + \varepsilon m}$ for all $1 \le \ell \le m$
+(max-ball $\kappa$-Frostman),
+\item $H(X) \le (1 - \eta) f m \log p$ (non-fullness), and
+\item $\max\bigl(H(X + X') - H(X),\; H(X + YZ) - H(X)\bigr) \le c_{\mathrm{ent}}\, f m \log p$,
+\end{itemize}
+then---with zero BSG extraction and zero unit restriction---there exist a subset $B^* \subseteq \supp(X)$ of mass
+$\mathbb{P}(X \in B^*) \ge 1/2$ and an admissible twisted-tree triple $(d,e,\gamma)$ with $d \ge 1$, $df/e \ge 2$, and
+$e/(df) \ge \kappa/2$ such that
+\[
+B^* \in \calT_{d,e,\gamma}(\lceil \delta_0 m \rceil).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Unconditional Generator-Escaped and Uniform Cantor Entropic Expansion]\label{cor:entropic-expansion}
+In the setting and parameter notation of Theorem~\ref{thm:entropic-ring}(b) \textup{(}with $C_{\mathrm{PFR}} = 128 p^3$ for all primes $p \ge 2$, and the sharper constant $C_{\mathrm{PFR}} = 6$ when $p = 2$\textup{)}:
+\begin{enumerate}
+\item[(a)] \emph{(Generator-escaped ring expansion, zero tree hypothesis.)} Under the slack, Frostman, and
+non-fullness hypotheses of Theorem~\ref{thm:entropic-ring}(b), let $N \ge 0$
+satisfy $N + 1 < \delta_0 m$ (and $N + 1 < m$), and let $F_0 = \{r_1,\dots,r_f,r_*\} \subseteq R_m$ consist of $f$
+elements of exact valuation $N$ whose leading coefficients form an $\Fp$-basis of $\Fq$ together with one element $r_*$
+of exact valuation $N + 1$. Then, with zero twisted-tree avoidance assumption,
+\[
+\max\Bigl(H(X + X') - H(X),\; H(X + YZ) - H(X),\; \max_{g \in F_0}\bigl(H(X + g X') - H(X)\bigr)\Bigr)
+  > c_{\mathrm{ent}}\, f m \log p.
+\]
+\item[(b)] \emph{(Uniform Cantor expansion.)} Let $D \subseteq \Fq$ ($2 \le |D| < q$) be a digit set not contained in
+any proper affine subfield line $a + u \FF_{p^e}$ ($e \mid f$, $e < f$, $a \in \Fq$, $u \in \Fq^\times$), set
+$\kappa := \log_q |D| \in (0, 1)$ and $\eta := 1 - \kappa > 0$, and let $X \sim \Unif(\rho_m(C_D))$. Whenever
+$2 \le \frac{\kappa^2 \delta_0}{20} m$ and $\max(4, |D| + 1) \le \delta_0 m$, we have $\mathbb{P}(X \in B) < 1/2$ for
+every $B \in \calT_{d,e,\gamma}(\lceil \delta_0 m \rceil)$ with $df/e \ge 2$, and hence
+\[
+\max\bigl(H(X + X') - H(X),\; H(X + YZ) - H(X)\bigr) > c_{\mathrm{ent}}\, f m \log p
+\]
+at arbitrarily small dimension $\log_q |D| \in (0, 1)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{table}[ht]
+\centering
+\caption{Acyclic parameter hierarchy in Theorem~\ref{thm:entropic-ring} (verbatim match with \texttt{EntropicRingClassification.lean}).}\label{tab:params}
+\begin{tabular}{lll}
+\hline
+Parameter & Role & Explicit dependence / formula \\
+\hline
+$q = p^f$ & Ambient residue field order & Input prime $p \ge 2$, degree $f \ge 1$ \\
+$\kappa \in (0,1]$ & Max-ball Frostman exponent & Input lower regularity \\
+$\eta > 0$ & Non-fullness entropy gap & Input ($H(X) \le (1-\eta) f m \log p$) \\
+$r_0, r_1$ & Kneser and Mann iteration counts & $r_0 = \lfloor 4/\kappa \rfloor$, $r_1 = \lceil 3/\kappa \rceil$ (independent of $\eta$) \\
+$u_{\mathrm{fac}}, r_{\mathrm{tot}}$ & Valuation and product-length factors & $u_{\mathrm{fac}} = f(4r_0+2)+r_0+r_1$; $r_{\mathrm{tot}} = 2r_0+2r_1+(f-1)(8r_0+1)$ \\
+$\delta_0$ & Classification scale ($L = \lceil \delta_0 m \rceil$) & $\min(\eta/8,\, 1/2) / u_{\mathrm{fac}}$ \\
+$C_{\mathrm{PFR}}, K_p$ & Entropic PFR constants & $C_{\mathrm{PFR}} = 6$ ($p=2$) or $128 p^3$ ($p \ge 2$); $K_p = 2 + 2 C_{\mathrm{PFR}}$ \\
+$c_{\mathrm{ent}}$ & Doubling threshold & $\min\!\bigl(\frac{\kappa\eta}{64 C_{\mathrm{PFR}}},\, \frac{\kappa\eta^2}{256 f r_{\mathrm{tot}} (2 + 2 C_{\mathrm{PFR}})}\bigr)$ \\
+$\varepsilon, m$ & Unified Frostman/scale slack & $\varepsilon m + 2 \le (\kappa^2 \delta_0 / 20) m$ \\
+$(d,e,\gamma)$ & Output affine twisted-tree parameters & $d \ge 1$, $df/e \ge 2$, $e/(df) \ge \kappa/2$, $d \le \lfloor 2/\kappa \rfloor$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Organization of the paper}
+
+Section~\ref{sec:analytic} proves Theorem~\ref{thm:analytic-classification}, combining F.~K.~Schmidt's completeness
+theorem, discrete Marstrand--Steinhaus energy estimates, and a comparison with the Edgar--Miller--Pettis framework.
+Section~\ref{sec:obstructions} establishes the finite-scale obstruction atlas (Proposition~\ref{prop:obstruction-atlas}) and
+the Frobenius lift, generalized conductor, and self-contained Chabauty rigidity results (Proposition~\ref{prop:frobenius-coin}).
+Section~\ref{sec:entropic} develops the BSG-free zero-divisor entropic engine and proves Theorem~\ref{thm:entropic-ring} and Corollary~\ref{cor:entropic-expansion}.
+Section~\ref{sec:verification} documents our Lean~4 formal verification boundary and deterministic dual-litmus numerical
+controls, and Section~\ref{sec:open} collects concluding remarks and open problems.
+
+\section{Proof of Theorem~\ref{thm:analytic-classification}: Analytic Subring Rigidity}\label{sec:analytic}
+
+Throughout this section, let $K = \Fq((t))$ with $q = p^f$, discrete valuation $v : K \to \ZZ \cup \{\infty\}$ normalized by $v(t) = 1$, ultrametric absolute value $|x| = q^{-v(x)}$ (with $|0| = 0$), valuation ring $\OK = \Fq[[t]] = \{x \in K : |x| \le 1\}$, and Haar measure $\Haar$ on $K$ normalized by $\Haar(\OK) = 1$, so that $\Haar(x + t^m \OK) = q^{-m}$ for every $m \in \ZZ$. On $\OK^n$ we use the ultrametric norm $\|u\|_\infty := \max_{1 \le i \le n} |u_i|$ and product Haar measure $\Haar^{\otimes n}$. Hausdorff dimension $\dimH$ is taken with respect to the metric $d(x,y) = |x-y|$, so $\dimH(\OK) = 1$.
+
+Let $R \subseteq K$ be an analytic subring (closed under addition, subtraction, and multiplication; we do \emph{not} assume $1 \in R$ nor $R \subseteq \OK$) with $\dimH(R) = s > 0$.
+
+\subsection*{Step 0: Reduction to $R_0 := R \cap \OK$}
+
+Set $R_0 := R \cap \OK$. Since $\OK$ is closed in $K$, $R_0$ is an analytic subring of $\OK$ (possibly non-unital). We claim that
+\begin{equation}\label{eq:step0-reduction}
+\dimH(R_0) = \dimH(R) = s > 0 \qquad \text{and} \qquad \Frac(R_0) = \Frac(R).
+\end{equation}
+To verify the dimension equality, write $R = \bigcup_{k=0}^\infty (R \cap t^{-k}\OK)$. For each $k \ge 0$, the compact group $t^{-k}\OK$ is a finite union of $q^k$ translates $z_j + \OK$ ($1 \le j \le q^k$). Whenever $R \cap (z_j + \OK) \neq \emptyset$, fix a basepoint $x_j \in R \cap (z_j + \OK)$. For every $x \in R \cap (z_j + \OK)$, subtraction in $R$ and the ultrametric inequality give $x - x_j \in R \cap \OK = R_0$, hence $R \cap (z_j + \OK) \subseteq x_j + R_0$. Since translation is an isometry, $\dimH(R \cap (z_j + \OK)) \le \dimH(R_0)$. Taking the finite maximum over $j \le q^k$ and the countable supremum over $k \ge 0$ yields
+\[
+\dimH(R) = \sup_{k \ge 0} \max_{1 \le j \le q^k} \dimH\bigl(R \cap (z_j + \OK)\bigr) \le \dimH(R_0) \le \dimH(R),
+\]
+so $\dimH(R_0) = s > 0$.
+
+In particular $R_0$ is uncountable, so by pigeonhole across the $q$ cosets of $t\OK$ in $\OK$ there exist distinct $u_1, u_2 \in R_0$ with $a := u_1 - u_2 \in R_0 \setminus \{0\}$ and $v(a) \ge 1$. Clearly $\Frac(R_0) \subseteq \Frac(R)$ as subfields of $K$. Conversely, given any nonzero $x \in R$, choose an integer $r \ge 1$ such that $r v(a) + v(x) \ge 0$. Because $R_0 \subseteq R$ is closed under multiplication (with no need for $1 \in R_0$), we have $a^r \in R_0 \setminus \{0\}$ and $a^r x \in R \cap \OK = R_0$, whence $x = (a^r x)/a^r \in \Frac(R_0)$. Thus $R \subseteq \Frac(R_0)$, and hence $\Frac(R) = \Frac(R_0)$. This establishes~\eqref{eq:step0-reduction}.
+
+\subsection*{Step 1: Ultrametric Marstrand $1$-Energy and Finite Index}
+
+\begin{lemma}[Ultrametric Marstrand--Steinhaus finite-index lemma]\label{lem:marstrand-steinhaus}
+Let $R_0 \subseteq \OK$ be an analytic subring with $\dimH(R_0) = s > 0$, and let $F := \Frac(R_0) \subseteq K$. For every integer $n > 1/s$, there exist $v = (v_1, \dots, v_n) \in \OK^n$ and $N \in \NN$ such that
+\[
+t^N \OK \subseteq v_1 R_0 + \dots + v_n R_0.
+\]
+Consequently, $[K : F] \le n < \infty$.
+\end{lemma}
+
+\begin{proof}
+Fix $n \in \NN$ with $ns > 1$ and choose $\sigma \in (1/n, s)$. By Davies's Frostman lemma for analytic subsets of compact metric spaces~\cite{Dav52}, there exist a compact set $E \subseteq R_0$, a Borel probability measure $\mu$ supported on $E$, and a constant $C_0 > 0$ such that
+\[
+\mu(x + t^m \OK) \le C_0 q^{-\sigma m} \qquad \text{for all } x \in \OK \text{ and all } m \ge 0.
+\]
+Let $\nu := \mu^{\otimes n}$ on $E^n \subseteq R_0^n \subseteq \OK^n$. For every $u = (u_1,\dots,u_n) \in \OK^n$ and $m \ge 0$, the ball $B(u, q^{-m}) = \prod_{i=1}^n (u_i + t^m \OK)$ satisfies
+\begin{equation}\label{eq:prod-frostman}
+\nu\bigl(B(u, q^{-m})\bigr) = \prod_{i=1}^n \mu(u_i + t^m \OK) \le C_0^n q^{-n\sigma m}.
+\end{equation}
+In particular $\nu$ is non-atomic, so $(\nu \otimes \nu)(\{(u,u') : u = u'\}) = 0$.
+
+For each $v \in \OK^n$, define the linear projection $\pi_v : \OK^n \to \OK$ by $\pi_v(u) := v \cdot u = \sum_{i=1}^n v_i u_i$, let $S_v := \pi_v(E^n) \subseteq v_1 R_0 + \dots + v_n R_0$ (which is compact), and let $\nu_v := (\pi_v)_* \nu$ be the pushforward probability measure on $S_v$. For each integer $M \ge 0$, consider the scale-$M$ discrete $L^2$-energy
+\[
+E_M(v) := q^M \sum_{a \in \OK / t^M \OK} \nu_v(a + t^M \OK)^2
+= q^M (\nu \otimes \nu)\bigl(\{(u,u') \in \OK^n \times \OK^n : |v \cdot (u - u')| \le q^{-M}\}\bigr),
+\]
+where the second equality holds because the cosets $a + t^M \OK$ partition $\OK$. Since each coset $a + t^M \OK$ splits into $q$ sub-cosets $b + t^{M+1} \OK$, Cauchy--Schwarz gives
+\[
+\nu_v(a + t^M \OK)^2 = \biggl(\sum_{b \equiv a \bmod t^M} \nu_v(b + t^{M+1} \OK)\biggr)^2 \le q \sum_{b \equiv a \bmod t^M} \nu_v(b + t^{M+1} \OK)^2,
+\]
+and multiplying by $q^M$ and summing over $a \in \OK / t^M \OK$ shows that $0 \le E_0(v) \le E_1(v) \le \cdots$ is nondecreasing in $M$.
+
+We now average $E_M(v)$ over $v \in \OK^n$. Fix any nonzero $w = (w_1,\dots,w_n) \in \OK^n$ with $\|w\|_\infty = q^{-k}$ ($k \ge 0$), and pick $i_0$ with $|w_{i_0}| = q^{-k}$. For any fixed tuple $(v_j)_{j \neq i_0} \in \OK^{n-1}$, set $c := -\sum_{j \neq i_0} v_j w_j$. Because $|w_j| \le q^{-k}$ for every $j$, we have $c \in t^k \OK$, so $c / w_{i_0} \in \OK$. Thus $|v \cdot w| \le q^{-M}$ holds for all $v_{i_0} \in \OK$ if $M \le k$, and holds precisely on the ball $c/w_{i_0} + t^{M-k}\OK \subseteq \OK$ of $\Haar$-measure $q^{-(M-k)}$ if $M > k$. By Fubini's theorem,
+\[
+q^M \Haar^{\otimes n}\bigl(\{v \in \OK^n : |v \cdot w| \le q^{-M}\}\bigr)
+= \min\bigl(q^M, q^k\bigr) \le \|w\|_\infty^{-1}.
+\]
+Applying Tonelli's theorem and partitioning $\OK^n \setminus \{u\}$ into $q$-adic shells $\|u - u'\|_\infty = q^{-k}$ via~\eqref{eq:prod-frostman}, we obtain for every $M \ge 0$:
+\begin{align*}
+\int_{\OK^n} E_M(v) \, d\Haar^{\otimes n}(v)
+&\le \iint_{\OK^n \times \OK^n} \|u - u'\|_\infty^{-1} \, d\nu(u) \, d\nu(u') \\
+&\le \int_{\OK^n} \sum_{k=0}^\infty q^k \, \nu\bigl(B(u, q^{-k})\bigr) \, d\nu(u)
+\le C_0^n \sum_{k=0}^\infty q^{(1 - n\sigma)k} = \frac{C_0^n}{1 - q^{1 - n\sigma}} < \infty,
+\end{align*}
+since $n\sigma > 1$. By the Monotone Convergence Theorem,
+\[
+\int_{\OK^n} \sup_{M \ge 0} E_M(v) \, d\Haar^{\otimes n}(v)
+= \lim_{M \to \infty} \int_{\OK^n} E_M(v) \, d\Haar^{\otimes n}(v)
+\le \frac{C_0^n}{1 - q^{1 - n\sigma}} < \infty.
+\]
+Hence $C_v := \sup_{M \ge 0} E_M(v) < \infty$ for $\Haar^{\otimes n}$-almost every $v \in \OK^n$. Fix one such $v \in \OK^n$.
+
+For each $M \ge 0$, let $U_M := \bigcup\{a + t^M\OK : (a + t^M\OK) \cap S_v \neq \emptyset\}$ and let $N_M$ be the number of cosets forming $U_M$, so $\Haar(U_M) = N_M q^{-M}$. Since $\nu_v(S_v) = 1$, Cauchy--Schwarz yields
+\[
+1 = \biggl(\sum_{(a + t^M\OK) \cap S_v \neq \emptyset} \nu_v(a + t^M\OK)\biggr)^2
+\le N_M \sum_{a \in \OK / t^M\OK} \nu_v(a + t^M\OK)^2
+= \Haar(U_M) E_M(v) \le \Haar(U_M) C_v,
+\]
+so $\Haar(U_M) \ge C_v^{-1}$. Because $S_v$ is compact, $S_v = \bigcap_{M=0}^\infty U_M$ is a decreasing intersection, whence $\Haar(S_v) = \lim_{M \to \infty} \Haar(U_M) \ge C_v^{-1} > 0$.
+
+We now apply the ultrametric Steinhaus argument. By outer regularity of $\Haar$, choose an open set $U \supseteq S_v$ with $\Haar(U) < 2\Haar(S_v)$, and decompose $U = \bigsqcup_j B_j$ into pairwise disjoint balls $B_j = a_j + t^{m_j}\OK$. Since $\sum_j \Haar(S_v \cap B_j) = \Haar(S_v) > \frac{1}{2}\sum_j \Haar(B_j)$, some ball $B = a + t^N \OK$ satisfies $\Haar(S_v \cap B) > \frac{1}{2}\Haar(B)$. For every $h \in t^N\OK$, we have $B + h = B$, so $S_v \cap B$ and $(S_v \cap B) + h$ are two measurable subsets of $B$ each of measure strictly greater than $\frac{1}{2}\Haar(B)$; they must intersect, giving $h \in S_v - S_v$. Because $S_v \subseteq v_1 R_0 + \dots + v_n R_0$ and $R_0$ is an additive subgroup, we obtain
+\[
+t^N \OK \subseteq S_v - S_v \subseteq v_1 R_0 + \dots + v_n R_0 \subseteq v_1 F + \dots + v_n F.
+\]
+Finally, pick $a \in R_0 \setminus \{0\} \subseteq F^\times$ with $v(a) \ge 1$ as in Step~0. For any $x \in K$, choosing $r \ge 1$ with $r v(a) + v(x) \ge N$ gives $a^r x \in t^N\OK \subseteq \sum_{i=1}^n v_i F$, and dividing by $a^r \in F^\times$ gives $x \in \sum_{i=1}^n v_i F$. Hence $K = \Span_F(v_1,\dots,v_n)$ and $[K : F] \le n < \infty$.
+\end{proof}
+
+\subsection*{Step 2: Unconditional Closedness of Finite-Index Subfields}
+
+Remarkably, the passage from $[K : F] < \infty$ to closedness of $F$ requires \emph{no} measurability assumption whatsoever.
+
+\begin{lemma}[Unconditional closedness via F.~K.~Schmidt valuation rigidity]\label{lem:fk-schmidt}
+Let $F \subseteq K = \Fq((t))$ be any subfield (with no measurability or topological assumption) such that $[K : F] < \infty$. Then $F$ is closed in $K$. In particular, $F$ is a complete discretely valued field isomorphic to $\FF_{p^e}((\varpi_F))$, where $\FF_{p^e} = F \cap \Fq$ ($e \mid f$), $\OF = F \cap \OK \cong \FF_{p^e}[[\varpi_F]]$, $\varpi_F \in F$ is a uniformizer with $v(\varpi_F) \ge 1$, and $\dimH(\OF) = \dimH(F) = [K : F]^{-1}$.
+\end{lemma}
+
+\begin{proof}
+\emph{1. Purely inseparable collapse.}
+Let $F_{\mathrm{sep}}$ denote the separable closure of $F$ inside $K$, so $F_{\mathrm{sep}}/F$ is finite separable and $K/F_{\mathrm{sep}}$ is finite purely inseparable of degree $p^r$ for some $r \ge 0$. Every $x \in K$ has minimal polynomial over $F_{\mathrm{sep}}$ of the form $X^{p^j} - \alpha$ with $0 \le j \le r$, whence $x^{p^r} \in F_{\mathrm{sep}}$. Since Frobenius is bijective on $\Fq$ and continuous and additive on $K$, we have
+\[
+K_0 := K^{p^r} = \Fq((t^{p^r})) \subseteq F_{\mathrm{sep}} \subseteq K.
+\]
+The subfield $K_0 = \Fq((t^{p^r}))$ is closed and complete in $K$, and $K = \bigoplus_{j=0}^{p^r - 1} t^j K_0$ is a finite-dimensional $K_0$-vector space whose $t$-adic topology coincides with the product topology on $K_0^{p^r}$. Every $K_0$-linear subspace of $K$ is therefore closed; in particular, $F_{\mathrm{sep}}$ is closed in $K$.
+
+\emph{2. Reduction to a dense Galois closure.}
+Let $E := \overline{F}$ be the closure of $F$ in $K$. Continuity of addition, multiplication, and inversion on $K^\times$ ensures that $E$ is a closed (hence complete) subfield of $K$. Since $F_{\mathrm{sep}}$ is closed, $F \subseteq E \subseteq F_{\mathrm{sep}}$, so $E/F$ is a finite separable extension in which $F$ is dense. Moreover, $v|_E$ is non-trivial: because $[K : E] < \infty$, the minimal polynomial $t^d + a_{d-1} t^{d-1} + \dots + a_0 = 0$ of $t$ over $E$ has $a_0 \neq 0$, and the ultrametric inequality forces some nonzero $a_i \in E^\times$ to have $v(a_i) \neq 0$ (otherwise $v(a_0) = 0 < i \le v(a_i t^i)$ for all $i \ge 1$). Thus $(E, v|_E)$ is a complete discretely valued field.
+
+Let $L/F$ be a finite Galois closure of $E/F$ with Galois group $G := \operatorname{Gal}(L/F)$. Because $L/E$ is a finite extension of the complete discretely valued field $(E, v|_E)$, the valuation $v|_E$ extends uniquely to a complete valuation $w_0(z) := [L:E]^{-1} v(N_{L/E}(z))$ on $L$; rescaling $w_0$ by a positive rational constant gives a complete discrete valuation $w : L^\times \twoheadrightarrow \ZZ$ inducing the unique complete valuation topology on $L$ extending that of $E$.
+
+\emph{3. F.~K.~Schmidt valuation rigidity~\cite{Sch33}.}
+We claim that $w \circ \sigma = w$ for every $\sigma \in G$. Fix $\sigma \in G$ and put $w_1 := w$ and $w_2 := w \circ \sigma$, both surjective discrete valuations $L^\times \twoheadrightarrow \ZZ$ with $(L, w_1)$ complete. Suppose for contradiction that $w_1$ and $w_2$ are inequivalent.
+
+First, choose a prime $\ell \neq p$ ($\ell = 2$ if $p$ is odd, $\ell = 3$ if $p = 2$). We verify the quadratic Hensel $\ell$-th root lemma in $(L, w_1)$: every $x \in L$ with $w_1(x - 1) \ge 1$ is an $\ell$-th power in $L$. Indeed, set $y_0 := 1$ and define inductively
+\[
+y_{k+1} := y_k + \delta_k, \qquad \delta_k := -\frac{y_k^\ell - x}{\ell y_k^{\ell - 1}}.
+\]
+Since $\ell \in \Fp^\times \subseteq L^\times$, we have $w_1(\ell) = 0$. Inductively, if $w_1(y_k) = 0$ and $w_1(y_k^\ell - x) \ge 2^k$, then $w_1(\delta_k) = w_1(y_k^\ell - x) \ge 2^k \ge 1$, so $w_1(y_{k+1}) = 0$, and the binomial expansion yields
+\[
+y_{k+1}^\ell - x = (y_k^\ell - x) + \ell y_k^{\ell - 1} \delta_k + \sum_{j=2}^\ell \binom{\ell}{j} y_k^{\ell - j} \delta_k^j
+= \sum_{j=2}^\ell \binom{\ell}{j} y_k^{\ell - j} \delta_k^j,
+\]
+whence $w_1(y_{k+1}^\ell - x) \ge 2 w_1(\delta_k) \ge 2^{k+1}$. Thus $(y_k)$ is Cauchy in $(L, w_1)$, and by completeness its limit $y := \lim_{k \to \infty} y_k \in L$ satisfies $y^\ell = x$.
+
+Next, we apply Weak Approximation to the inequivalent discrete valuations $w_1, w_2$. Since a discrete valuation ring is a maximal proper subring of $L$, neither of $\mathcal{O}_{w_1}, \mathcal{O}_{w_2}$ contains the other; hence there exist $a, b \in L^\times$ with $w_1(a) \ge 0 > w_2(a)$ and $w_2(b) \ge 0 > w_1(b)$. Putting $c := a/b$ gives $w_1(c) > 0$ and $w_2(c) < 0$. For $k \ge 1$, the element $u_k := c^k / (1 + c^k)$ satisfies $w_1(u_k) = k w_1(c) \ge k$ and $w_2(1 - u_k) = w_2(1/(1 + c^k)) = -k w_2(c) \ge k$. Fix $\pi_2 \in L^\times$ with $w_2(\pi_2) = 1$, and set $x := (1 - u_k) + u_k \pi_2$ for $k := \max(2, 1 - w_1(\pi_2 - 1))$. Then
+\[
+w_1(x - 1) = w_1\bigl(u_k(\pi_2 - 1)\bigr) \ge 1
+\qquad \text{and} \qquad
+w_2(x - \pi_2) = w_2\bigl((1 - u_k)(1 - \pi_2)\bigr) \ge 2,
+\]
+since $w_2(1 - \pi_2) = 0$. By the Hensel $\ell$-th root lemma above, $x = y^\ell$ for some $y \in L$. On the other hand, $w_2(x - \pi_2) \ge 2 > 1 = w_2(\pi_2)$ implies $w_2(x) = 1$, giving $\ell w_2(y) = w_2(y^\ell) = 1$, contradicting $w_2(y) \in \ZZ$ and $\ell \ge 2$.
+
+Therefore $w_1$ and $w_2 = w \circ \sigma$ are equivalent. Because both surject onto $\ZZ$, we have $w \circ \sigma = w$. Thus every $\sigma \in G$ is an isometry of $(L, w)$ fixing $F$ pointwise. Since $F$ is dense in $E$, continuity of $\sigma$ forces $\sigma|_E = \mathrm{id}_E$ for all $\sigma \in G$. By Galois theory, $E \subseteq L^G = F$, so $F = E = \overline{F}$ is closed in $K$.
+
+\emph{4. Explicit structure and dimension of $F$.}
+Since $F$ is closed in $K$ and $v|_F$ is non-trivial, $v(F^\times) = d_0 \ZZ$ for a unique ramification index $d_0 := v(\varpi_F) \ge 1$, with valuation ring $\OF = F \cap \OK$ and maximal ideal $\varpi_F \OF = F \cap t\OK$. The residue field $k_F := \OF / \varpi_F \OF$ embeds into $\OK / t\OK = \Fq$, so $k_F \cong \FF_{p^e}$ for some $e \mid f$. By Hensel lifting of the simple roots of $X^{p^e} - X$ in the complete ring $\OF$, every element of $k_F$ lifts uniquely to a root of $X^{p^e} - X$ in $\OF \subseteq K$; since all roots of $X^q - X$ in $K$ lie in $\Fq$, this lift is precisely $\FF_{p^e} = F \cap \Fq \subseteq \OF$. Standard $\varpi_F$-adic expansion yields a topological field isomorphism $F \cong \FF_{p^e}((\varpi_F))$ with $\OF \cong \FF_{p^e}[[\varpi_F]]$. Choosing an $\FF_{p^e}$-basis $\alpha_1,\dots,\alpha_{f_0}$ of $\Fq$ ($f_0 := f/e$), the elements $\{\alpha_i t^j : 1 \le i \le f_0,\ 0 \le j < d_0\}$ form an $\OF$-basis of $\OK$ and an $F$-basis of $K$, so $[K : F] = d_0 f_0$. At scale $m = M d_0$, the compact ring $\OF$ is covered by exactly $|\OF / \varpi_F^M \OF| = (p^e)^M = q^{m / (d_0 f_0)} = q^{m / [K:F]}$ disjoint balls of radius $q^{-m}$, which yields $\dimH(\OF) = \dimH(F) = [K : F]^{-1}$.
+\end{proof}
+
+\begin{lemma}[Self-contained classification of infinite closed subrings of $\OK$]\label{lem:closed-subring-open-in-frac}
+Let $S \subseteq \OK$ be any infinite closed subring \textup{(}not assumed unital\textup{)}. Then $F := \Frac(S)$ is a closed subfield of $K$ of finite index $[K : F] < \infty$, $S$ is open in $F$ \textup{(}containing $\varpi_F^N \OF$ for some $N \ge 0$\textup{)}, and $\dimH(S) = \dimH(F) = 1/[K : F]$. In particular, if $S$ is not open in $K$, then $F \subsetneq K$ is a proper closed finite-index subfield and is the unique minimal closed subfield of $K$ containing $S$.
+\end{lemma}
+
+\begin{proof}
+Since $S \subseteq \OK$ is infinite and $\OK / t\OK = \Fq$ is finite, pigeonhole gives distinct $u_1, u_2 \in S$ with $a := u_1 - u_2 \in S \setminus \{0\}$ and $v(a) \ge 1$. Because $S$ is closed under addition, multiplication, and limits in $\OK$, every convergent power series $\sum_{n=1}^\infty c_n a^n$ ($c_n \in \Fp$) lies in $S$, so $a\Fp[[a]] \subseteq S$. Hence $\Fp((a)) = \Frac(a\Fp[[a]]) \subseteq F := \Frac(S) \subseteq K$. Since $\{ \beta_i t^j : 1 \le i \le f,\, 0 \le j < v(a) \}$ (for an $\Fp$-basis $\{\beta_i\}$ of $\Fq$) spans $K$ over $\Fp((a))$, we have $[K : F] \le [K : \Fp((a))] = f v(a) < \infty$. By Lemma~\ref{lem:fk-schmidt}, $F$ is closed in $K$ and complete under $v|_F$. Setting $d' := [F : \Fp((a))] < \infty$, pick an $\Fp((a))$-basis $w_1, \dots, w_{d'}$ of $F$, write $w_j = A_j / B_j$ ($A_j \in S$, $B_j \in S \setminus \{0\}$), set $B := \prod_{j=1}^{d'} B_j \in S \setminus \{0\}$, and put $s_j := B w_j \in S$. Then $\{s_1, \dots, s_{d'}\}$ is an $\Fp((a))$-basis of $F$, and because the valuation topology on $F$ coincides with the product topology on $\Fp((a))^{d'}$, the full-rank lattice $\sum_{j=1}^{d'} s_j \cdot a\Fp[[a]] \subseteq S$ is open in $F$. Thus $S$ contains $\varpi_F^N \OF$ for some $N \ge 0$ and has $\dimH(S) = \dimH(F) = 1/[K:F]$. If $S$ is not open in $K$, then $F \neq K$, and every closed subfield $E \subseteq K$ containing $S$ contains $\Frac(S) = F$, so $F$ is the unique minimal closed subfield containing $S$.
+\end{proof}
+
+\subsection*{Step 3: Denominator Clearing and Completion of Theorem~\ref{thm:analytic-classification}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:analytic-classification}]
+By Step~0, $R_0 := R \cap \OK$ is an analytic subring of $\OK$ with $\dimH(R_0) = \dimH(R) > 0$ and $F := \Frac(R_0) = \Frac(R)$. By Lemma~\ref{lem:marstrand-steinhaus}, there exist $n \ge 1$, $v_1,\dots,v_n \in \OK$, and $N \in \NN$ such that $t^N \OK \subseteq v_1 R_0 + \dots + v_n R_0$ and $[K : F] \le n < \infty$. By Lemma~\ref{lem:fk-schmidt}, $F$ is closed in $K$, with $F \cong \FF_{p^e}((\varpi_F))$, $\OF = F \cap \OK$, and normalized discrete valuation $v_F : F^\times \twoheadrightarrow \ZZ$ given by $v_F(x) = v(x)/v(\varpi_F)$.
+
+Choose any $F$-linear projection $\lambda : K \to F$ satisfying $\lambda|_F = \mathrm{id}_F$, and set $u_j := \lambda(v_j) \in F$ for $1 \le j \le n$. Since $v(\varpi_F) \ge 1$, we have $\varpi_F^N \OF \subseteq t^N \OK \subseteq \sum_{j=1}^n v_j R_0$. Applying $\lambda$ to any $x = \sum_{j=1}^n v_j r_j \in \varpi_F^N \OF$ (with $r_j \in R_0 \subseteq F$) gives
+\[
+x = \lambda(x) = \sum_{j=1}^n \lambda(v_j) r_j \in u_1 R_0 + \dots + u_n R_0.
+\]
+Because $u_j \in F = \Frac(R_0)$, write $u_j = A_j / B_j$ with $A_j \in R_0$ and $B_j \in R_0 \setminus \{0\}$. Set $B := B_1 \cdots B_n \in R_0 \setminus \{0\} \subseteq \OF \setminus \{0\}$. Then $B u_j \in R_0$ for every $j$ (without requiring $1 \in R_0$). Multiplying $\varpi_F^N \OF \subseteq \sum_{j=1}^n u_j R_0$ by $B$ yields
+\[
+\varpi_F^{N + v_F(B)} \OF = B \cdot \varpi_F^N \OF \subseteq \sum_{j=1}^n (B u_j) R_0 \subseteq R_0 \subseteq R.
+\]
+Set $M := N + v_F(B) \ge 0$. As an additive subgroup of $F$ containing the open ball $\varpi_F^M \OF$, $R$ is open in $F$, and hence closed in $F$ (its complement in $F$ is a union of open cosets of $R$). Since $F$ is closed in $K$, $R$ is also closed in $K$. Moreover, $\varpi_F^M \OF \subseteq R \subseteq F$ implies $\dimH(R) = \dimH(\OF) = \dimH(F) = [K : F]^{-1}$.
+
+If $R \subseteq \OF$, then $\varpi_F^M \OF \subseteq R \subseteq \OF$ is an open-and-closed subring of $\OF$. If instead $R \not\subseteq \OF$, pick $z \in R \setminus \OF$, so $v_F(z) = -d$ for some $d \ge 1$. For any $x \in F$, choose $k \ge 1$ such that $v_F(x) + kd \ge M$; then $z^{-k} x \in \varpi_F^M \OF \subseteq R_0 \subseteq R$ and $z^k \in R$, whence $x = z^k (z^{-k} x) \in R$. Thus $R = F$.
+\end{proof}
+
+\subsection*{Extensions, Alternative Proof, and Sharpness}
+
+\begin{remark}[Universal measurability and the $s > 1/2$ Falconer--Mattila regime]\label{rem:univ-meas}
+Analyticity of $R$ enters the proof of Theorem~\ref{thm:analytic-classification} \emph{only} via Davies's Frostman lemma~\cite{Dav52} to produce a compact subset $E \subseteq R_0$ carrying a $\sigma$-Frostman probability measure $\mu$ for some $\sigma > 0$. Consequently, Theorem~\ref{thm:analytic-classification} extends verbatim to every universally measurable subring $R \subseteq K$ of positive Frostman capacity (i.e., carrying a Borel probability measure $\mu$ with $\mu(R_0) > 0$ and $\mu(x + t^m\OK) \le C_0 q^{-\sigma m}$ for some $\sigma > 0$): by universal measurability and inner regularity of $\mu$, there exists a compact $E \subseteq R_0$ with $\mu(E) > 0$, on which $\mu|_E / \mu(E)$ is a $\sigma$-Frostman measure.
+
+When $s = \dimH(R) > 1/2$, Lemma~\ref{lem:marstrand-steinhaus} admits a $5$-line specialization via the $1$-parameter Falconer--Mattila projection $P_\theta(x,y) := x + \theta y$ ($\theta \in \OK$)~\cite{Fal84,CharpProj26}. Fix $\sigma \in (1/2, s)$, a $\sigma$-Frostman measure $\mu$ on $E \subseteq R_0$, and $\nu := \mu \otimes \mu$. For any nonzero $(dx, dy) \in \OK^2$, $q^M \Haar(\{\theta \in \OK : |dx + \theta dy| \le q^{-M}\}) \le \|(dx,dy)\|_\infty^{-1}$ (trivially if $|dx| > |dy|$, where $|dx + \theta dy| = |dx|$ for all $\theta$, and by the $1$-dimensional ball bound if $|dy| \ge |dx|$). Since $2\sigma > 1$, the $1$-energy of $\nu$ is finite, so Tonelli and Monotone Convergence yield $\Haar(E + \theta E) > 0$ for $\Haar$-a.e.\ $\theta \in \OK$. Ultrametric Steinhaus gives $t^N \OK \subseteq R_0 + \theta R_0$, hence $[K : F] \le 2$. Unlike over $\RR$ (where Artin--Schreier immediately forces $F = \RR$), $K = \Fq((t))$ admits genuine index-$2$ closed subfields of dimension $1/2$; combining $[K : F] \le 2$ with Lemma~\ref{lem:fk-schmidt} and $s > 1/2$ forces $[K : F] = 1$, i.e., $F = K$.
+\end{remark}
+
+\begin{remark}[Alternative Proof~2 via Edgar--Miller, Lusin--Sierpi\'nski, and Pettis]\label{rem:edgar-miller-pettis}
+Once Lemma~\ref{lem:marstrand-steinhaus} yields some $n \ge 1$ with $t^N \OK \subseteq v_1 R_0 + \dots + v_n R_0$, one can bypass Lemma~\ref{lem:fk-schmidt} entirely by adapting the descriptive-set-theoretic method of Edgar and Miller~\cite{EM03}. Let $k \ge 1$ be \emph{minimal} such that there exist $v_1,\dots,v_k \in K$ for which the analytic additive subgroup $H := v_1 R_0 + \dots + v_k R_0$ contains an open ball $t^N \OK$. We claim that $v_1,\dots,v_k$ are $F$-linearly independent: otherwise, clearing denominators gives $a_1,\dots,a_k \in R_0$, say $a_k \neq 0$, with $\sum_{j=1}^k a_j v_j = 0$; then $k \ge 2$ and for every $x = \sum_{j=1}^k v_j r_j \in H$,
+\[
+a_k x = \sum_{j=1}^{k-1} v_j (a_k r_j - a_j r_k) \in v_1 R_0 + \dots + v_{k-1} R_0,
+\]
+so $t^{N + v(a_k)}\OK = a_k \cdot t^N \OK \subseteq v_1 R_0 + \dots + v_{k-1} R_0$, contradicting minimality of $k$. Hence $\Phi : R_0^k \to H$, $(r_1,\dots,r_k) \mapsto \sum_{j=1}^k v_j r_j$, is a continuous group bijection onto the open-and-closed (hence Polish) subgroup $H \subseteq K$. For any open $U \subseteq K^k$, $\Phi(U \cap R_0^k)$ is analytic in $H$, so by the Lusin--Sierpi\'nski theorem~\cite[Theorem~21.6]{Kec95} the inverse homomorphism $\Psi := \Phi^{-1} : H \to K^k$ is Baire-measurable. By Pettis's automatic continuity theorem~\cite[Theorem~9.10]{Kec95}, $\Psi$ is continuous. If $(r_m)$ is any sequence in $R_0$ converging in $K$ to $r \in K$, then $v_1 r_m \to v_1 r \in H$ (as $H$ is closed), and continuity of $\Psi$ gives $(r_m, 0, \dots, 0) = \Psi(v_1 r_m) \to \Psi(v_1 r) \in R_0^k$, forcing $r \in R_0$. Thus $R_0$ is an uncountable (hence infinite) closed subring of $\OK$, and the self-contained Lemma~\ref{lem:closed-subring-open-in-frac} completes Theorem~\ref{thm:analytic-classification}.
+\end{remark}
+
+\begin{proposition}[Sharpness of $\dimH(R) > 0$]\label{prop:dim0-dense}
+The hypothesis $\dimH(R) > 0$ in Theorem~\ref{thm:analytic-classification} cannot be weakened to $\dimH(R) = 0$, even for uncountable $F_\sigma$ (hence Borel and analytic) subrings:
+\begin{enumerate}
+\item The polynomial ring $\Fq[t] \subseteq \OK$ is a countable $F_\sigma$ subring with $\dimH(\Fq[t]) = 0$ that is dense in $\OK$ (hence not closed in $K$) and satisfies $\overline{\Frac(\Fq[t])} = \overline{\Fq(t)} = K$.
+\item Let $N_k := 2^{k^2}$ and $M_k := 2^{k^2 + k}$ ($k \ge 1$), so $M_k / N_k = 2^k \to \infty$ and $M_k < N_{k+1}$. For $C, k_0 \ge 1$, define the compact set
+\[
+K_{C, k_0} := \biggl\{x = \sum_{n=0}^\infty c_n t^n \in \OK : c_n = 0 \text{ whenever } k \ge k_0 \text{ and } C N_k \le n < M_k\biggr\},
+\]
+and set $R_{\mathrm{gap}} := \bigcup_{C, k_0 \ge 1} K_{C, k_0}$. Then $R_{\mathrm{gap}}$ is an uncountable $F_\sigma$ subring of $\OK$ containing $\Fq[t]$ such that $\dimH(R_{\mathrm{gap}}) = 0$, $\overline{R_{\mathrm{gap}}} = \OK$, $\overline{\Frac(R_{\mathrm{gap}})} = K$, and $\dimH(\Frac(R_{\mathrm{gap}})) = 0$ (so $\Frac(R_{\mathrm{gap}}) \subsetneq K$ is an uncountable dense $F_\sigma$ subfield of dimension~$0$; cf.~\cite{BP25} for the real-line analogue).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) is immediate. For Part~(2), each $K_{C,k_0}$ is closed in $\OK$ (defined by vanishing of continuous coefficient functionals), so $R_{\mathrm{gap}}$ is $F_\sigma$. Every polynomial of degree $d$ lies in $K_{1, k_0}$ once $N_{k_0} > d$, giving $\Fq[t] \subseteq R_{\mathrm{gap}}$ and hence $\overline{R_{\mathrm{gap}}} = \OK$ and $\overline{\Frac(R_{\mathrm{gap}})} = K$.
+
+\emph{Ring closure.}
+If $x \in K_{C_1, k_1}$ and $y \in K_{C_2, k_2}$, put $C := \max(C_1, C_2)$ and $k_0 := \max(k_1, k_2)$. For every $k \ge k_0$, both $x$ and $y$ vanish on $[C N_k, M_k)$, so $x \pm y \in K_{C, k_0}$. For the product $xy = \sum_{n \ge 0} d_n t^n$ with $d_n = \sum_{i+j=n} a_i b_j$, take any $k \ge k_0$ and any $n \in [2C N_k, M_k)$. Whenever $i, j \ge 0$ satisfy $i + j = n$, at least one of $i, j$ lies in $[C N_k, M_k)$, forcing $a_i b_j = 0$. Hence $d_n = 0$ on $[2C N_k, M_k)$ for all $k \ge k_0$, so $xy \in K_{2C, k_0} \subseteq R_{\mathrm{gap}}$.
+
+\emph{Uncountability.}
+For each $\varepsilon = (\varepsilon_k)_{k \ge 1} \in \{0,1\}^{\NN_{\ge 1}}$, set $x_\varepsilon := \sum_{k=1}^\infty \varepsilon_k t^{M_k} \in \OK$. Since $M_{k-1} = 2^{k^2 - k} < 2^{k^2} = N_k$, no $M_j$ lies in $[N_k, M_k)$ for any $k \ge 1$, so $x_\varepsilon \in K_{1,1} \subseteq R_{\mathrm{gap}}$. Thus $|R_{\mathrm{gap}}| = 2^{\aleph_0}$.
+
+\emph{Zero Hausdorff dimension.}
+Fix $C, k_0 \ge 1$ and $s > 0$. For $k \ge k_0$ with $C N_k < M_k$, every $x \in K_{C,k_0}$ has $c_n = 0$ on $[C N_k, M_k)$, so $K_{C,k_0}$ meets at most $q^{C N_k}$ cosets of $t^{M_k}\OK$, each of diameter $r_k := q^{-M_k}$. Thus
+\[
+\mathcal{H}^s_{r_k}(K_{C, k_0}) \le q^{C N_k} \cdot (q^{-M_k})^s = q^{N_k(C - s \cdot 2^k)} \xrightarrow[k \to \infty]{} 0,
+\]
+giving $\dimH(K_{C,k_0}) = 0$, and hence $\dimH(R_{\mathrm{gap}}) = \sup_{C,k_0} \dimH(K_{C,k_0}) = 0$. Similarly, $K_{C_1,k_1} \times K_{C_2,k_2}$ is covered at scale $r_k$ by at most $q^{(C_1 + C_2) N_k}$ product balls, so $\dimH(K_{C_1,k_1} \times K_{C_2,k_2}) = 0$; since $(x,y) \mapsto x/y$ is locally Lipschitz on $\OK \times \{y \in \OK : |y| = q^{-m}\}$, countable stability yields $\dimH(\Frac(R_{\mathrm{gap}})) = 0$ and hence $\Frac(R_{\mathrm{gap}}) \subsetneq K$.
+\end{proof}
+
+\section{Proofs of Proposition~\ref{prop:obstruction-atlas} and Proposition~\ref{prop:frobenius-coin}}\label{sec:obstructions}
+
+This section establishes the finite-scale obstruction atlas (Proposition~\ref{prop:obstruction-atlas}) and the Frobenius--Brauer conductor and Chabauty rigidity results (Proposition~\ref{prop:frobenius-coin}). Throughout, $K = \Fq((t))$ with $q = p^f$, $\OK = \Fq[[t]]$, $R_m = \OK/(t^m)$ for $m \ge 1$, and $\pi_k : R_m \to R_k$ ($1 \le k \le m$) denotes reduction modulo $t^k$. For a nonzero element $x = \sum_{j=0}^{m-1} x_j t^j \in R_m$, $v_t(x) = \min\{j : x_j \neq 0\}$ denotes its $t$-adic valuation and $\lc(x) = x_{v_t(x)} \in \Fq^\times$ its leading coefficient.
+
+\subsection{Proof of Proposition~\ref{prop:obstruction-atlas}}
+
+\begin{proof}[Proof of Proposition~\ref{prop:obstruction-atlas}(a)]
+Let $F_1 \subseteq F_2 \subseteq \cdots \subseteq F_r \subseteq K$ be a nested chain of closed subfields with valuation rings $\mathcal{O}_{F_1} \subseteq \mathcal{O}_{F_2} \subseteq \cdots \subseteq \mathcal{O}_{F_r} \subseteq \OK$ and uniformizers $\varpi_{F_j} \in \mathcal{O}_{F_j}$. Fix nonnegative integers $n_1, \dots, n_r$ with $n_1 = 0$, and consider the additive subgroup
+\[
+  \widetilde{S} = \sum_{j=1}^r \varpi_{F_j}^{n_j}\mathcal{O}_{F_j} \subseteq \OK
+\]
+together with its reduction $S = \widetilde{S} \bmod t^m \subseteq R_m$. Because $n_1 = 0$, we have $1 \in \mathcal{O}_{F_1} \subseteq \widetilde{S}$. For multiplicative closure, take any indices $1 \le i, j \le r$ and elements $x \in \varpi_{F_i}^{n_i}\mathcal{O}_{F_i}$ and $y \in \varpi_{F_j}^{n_j}\mathcal{O}_{F_j}$. By symmetry we may assume $i \le j$. Then $\mathcal{O}_{F_i} \subseteq \mathcal{O}_{F_j}$ implies $x \in \mathcal{O}_{F_j}$, and since $\varpi_{F_j}^{n_j}\mathcal{O}_{F_j}$ is an ideal of $\mathcal{O}_{F_j}$, we obtain
+\[
+  xy \in \mathcal{O}_{F_j} \cdot (\varpi_{F_j}^{n_j}\mathcal{O}_{F_j}) = \varpi_{F_j}^{n_j}\mathcal{O}_{F_j} \subseteq \widetilde{S}.
+\]
+By bilinearity, $\widetilde{S}$ is unconditionally a unital subring of $\OK$ (requiring no inequalities among $n_1, \dots, n_r$), and hence $S = \widetilde{S} \bmod t^m$ is a unital subring of $R_m$.
+
+Specializing to $r = 2$, $F_1 = \Fq((t^2))$, $F_2 = K$, $n_1 = 0$, and $n_2 = h := \lfloor m/2 \rfloor$ produces the two-step flag subring
+\[
+  S_m = \Fq[[t^2]]/(t^m) + t^{\lfloor m/2 \rfloor} R_m \subseteq R_m.
+\]
+An element $\sum_{j=0}^{m-1} c_j t^j \in R_m$ belongs to $S_m$ if and only if $c_j = 0$ for all odd $j$ with $0 \le j < h$. The free coordinates are therefore the even indices in $\{0, \dots, h-1\}$, of which there are $\lceil h/2 \rceil = \lceil \lfloor m/2 \rfloor / 2 \rceil$, together with all $m - h = m - \lfloor m/2 \rfloor$ indices in $\{h, \dots, m-1\}$. Hence
+\[
+  |S_m| = q^{\lceil \lfloor m/2 \rfloor / 2 \rceil + m - \lfloor m/2 \rfloor},
+\]
+giving asymptotic dimension $\lim_{m \to \infty} (\log_q |S_m|)/m = 3/4$. For every scale $1 \le k \le m$, we have $\Fq[[t^2]]/(t^k) \subseteq \pi_k(S_m)$, so
+\[
+  |\pi_k(S_m)| \ge |\Fq[[t^2]]/(t^k)| = q^{\lceil k/2 \rceil} \ge q^{k/2}.
+\]
+Because $S_m$ is an additive subgroup of $R_m$, the uniform distribution $X = \Unif(S_m)$ projects to $\Unif(\pi_k(S_m))$, so every $q^{-k}$-ball in $R_m$ carries mass at most $|\pi_k(S_m)|^{-1} \le q^{-k/2}$; that is, $S_m$ is uniformly $(1/2)$-Frostman across all scales $1 \le k \le m$. Moreover, for independent copies $X, X', Y, Z \sim \Unif(S_m)$, the subring closure of $S_m$ gives $X + X' \sim \Unif(S_m)$ and, conditioning on $(Y,Z)$, $X + YZ \sim \Unif(S_m)$, so $H(X+X') - H(X) = H(X+YZ) - H(X) = 0$.
+
+More generally, for any integer $d \ge 1$ and $\theta \in [0, 1]$, the two-step ideal-flag subring $S_m(d,\theta) = \Fq[[t^d]]/(t^m) + t^{\lfloor \theta m \rfloor} R_m$ has $\Fq$-dimension $\lceil \lfloor \theta m \rfloor / d \rceil + m - \lfloor \theta m \rfloor$, yielding asymptotic dimension
+\[
+  \lim_{m \to \infty} \frac{\log_q |S_m(d,\theta)|}{m} = 1 - \theta\Bigl(1 - \frac{1}{d}\Bigr).
+\]
+For fixed $d \ge 2$, varying $\theta \in [0,1]$ sweeps out $[1/d, 1]$, and taking the union over $d \ge 2$ together with $\Fq \le R_m$ (dimension $0$) realizes every real number in $[0,1]$ (in particular, a dense set in $[0,1]$) as an asymptotic dimension of exact ideal-flag subrings.
+
+Finally, the ideal hypothesis on each summand is essential: consider
+\[
+  A = \Fq[[t^4]]/(t^{10}) + t\Fq[[t^2]]/(t^{10}) \subseteq R_{10},
+\]
+where $t\Fq[[t^2]]$ is an $\Fq[[t^2]]$-submodule of $\OK$ rather than an ideal of $\Fq[[t^2]]$. Every element of $\Fq[[t^4]]/(t^{10})$ is supported on $\{0,4,8\}$ and every element of $t\Fq[[t^2]]/(t^{10})$ is supported on $\{1,3,5,7,9\}$, so every element of $A$ has zero $t^2$-coefficient. Yet $t = 0 + t \cdot 1 \in A$, whereas $t^2 = t \cdot t \notin A$, so $A$ fails multiplicative closure.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:obstruction-atlas}(b)]
+Fix $m \ge 2$ and an integer $a$ with $1 \le a \le \lfloor m/2 \rfloor$, so $2a \le m$. Identify $t^a R_{2a} = t^a \OK / (t^{2a})$ canonically with the $\Fq$-subspace $\Span_{\Fq}\{t^a, t^{a+1}, \dots, t^{2a-1}\} \subseteq R_m$, and let $W \le t^a R_{2a}$ be any $\Fq$-linear subspace. Set
+\[
+  S = \Fq + W + t^{2a} R_m \subseteq R_m.
+\]
+Clearly $1 \in S$ and $S$ is an $\Fq$-subspace of $R_m$. For any $x = c_1 + w_1 + u_1$ and $y = c_2 + w_2 + u_2$ in $S$ with $c_i \in \Fq$, $w_i \in W$, and $u_i \in t^{2a} R_m$, we have
+\[
+  xy = c_1 c_2 + (c_1 w_2 + c_2 w_1) + (w_1 w_2 + c_1 u_2 + c_2 u_1 + w_1 u_2 + w_2 u_1 + u_1 u_2).
+\]
+Here $c_1 c_2 \in \Fq$, $c_1 w_2 + c_2 w_1 \in W$ by $\Fq$-linearity of $W$, and $w_1 w_2 \in (t^a R_m)^2 = t^{2a} R_m$, while every remaining term lies in the ideal $t^{2a} R_m$. Hence $xy \in S$, so $S$ is a unital subring of $R_m$ with completely unconstrained $\Fq$-subspace $W$ in the window $[a, 2a)$. For any $\alpha \in [0,1]$, choosing $\dim_{\Fq}(W) = \lfloor \alpha a \rfloor$ gives local density $\frac{\log_q |W|}{a} = \frac{\lfloor \alpha a \rfloor}{a} \to \alpha$ as $a \to \infty$ (with arbitrary $\Fq$-linear structure inside $W$).
+
+For the nilpotent shift obstruction (Dead-End~2), let $m \ge 6$ and $b = \lfloor m/3 \rfloor \ge 2$, and consider the unital subring $S_m^{\mathrm{nil}} = \Fq + t^b R_m \subseteq R_m$. Its $\Fq$-dimension is $1 + m - b$. Multiplying by $t$ yields $t S_m^{\mathrm{nil}} = \Fq \cdot t + t^{b+1} R_m$. Since $b \ge 2$, we have $t^{b+1} R_m \subseteq t^b R_m \subseteq S_m^{\mathrm{nil}}$, whereas every element of $S_m^{\mathrm{nil}}$ has vanishing $t^1$-coefficient, so $S_m^{\mathrm{nil}} \cap (\Fq \cdot t) = \{0\}$. Consequently,
+\[
+  S_m^{\mathrm{nil}} + t S_m^{\mathrm{nil}} = S_m^{\mathrm{nil}} \oplus \Fq \cdot t,
+\]
+and therefore $|S_m^{\mathrm{nil}} + t S_m^{\mathrm{nil}}| = q |S_m^{\mathrm{nil}}|$ identically for every $m \ge 6$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:obstruction-atlas}(c)]
+For $m \ge 3$, let $S_m = \Fq[[t^2]]/(t^m)$ and $H_m = S_m \oplus \Fp \cdot t \subseteq R_m$, so $h = \sum_{j=0}^{m-1} h_j t^j \in H_m$ if and only if $h_1 \in \Fp$ and $h_j = 0$ for all odd $j$ with $3 \le j \le m - 1$. Consider the exact multiplicative stabilizer $\Stab_\times(H_m) = \{a \in R_m : a H_m \subseteq H_m\}$. Since $1 \in H_m$, every $a = \sum_{j=0}^{m-1} a_j t^j \in \Stab_\times(H_m)$ lies in $H_m$, so automatically $a_1 \in \Fp$ and $a_j = 0$ for all odd $j \ge 3$. Because $H_m$ is spanned over $\Fp$ by $\{c t^{2k} : c \in \Fq,\, 0 \le 2k \le m-1\}$ together with $t$, an element $a \in H_m$ lies in $\Stab_\times(H_m)$ if and only if:
+\begin{enumerate}
+  \item[(I)] $a \cdot c t^{2k} \in H_m$ for all $c \in \Fq$ and all even $2k \le m-1$; and
+  \item[(II)] $a \cdot t \in H_m$.
+\end{enumerate}
+
+We analyze (I) and (II) across the four regimes:
+\begin{itemize}
+  \item \emph{Case $m = 3$, $f = 1$ ($\Fq = \Fp$).} Here $H_3 = \Fp \oplus \Fp t \oplus \Fp t^2 = R_3$, so $\Stab_\times(H_3) = R_3$, of cardinality $p^3$.
+  \item \emph{Case $m = 3$, $f \ge 2$.} Fix $\omega \in \Fq \setminus \Fp$. For $k = 0$ and $c = \omega$, the $t^1$-coefficient of $a \cdot \omega$ is $a_1 \omega$; since $a_1 \in \Fp$, requiring $a_1 \omega \in \Fp$ forces $a_1 = 0$ (in particular $t \cdot \omega = \omega t \notin H_3$). For $k = 1$, $a \cdot c t^2 = c a_0 t^2 \in H_3$ imposes no constraint. Condition (II) gives $a \cdot t = a_0 t \in H_3$, which holds if and only if $a_0 \in \Fp$, while $a_2 \in \Fq$ is unconstrained because $t^3 = 0$ in $R_3$. Conversely, every $a = a_0 + a_2 t^2$ with $a_0 \in \Fp$ and $a_2 \in \Fq$ satisfies $a(h_0 + h_1 t + h_2 t^2) = a_0 h_0 + (a_0 h_1) t + (a_0 h_2 + a_2 h_0) t^2 \in H_3$. Thus $\Stab_\times(H_3) = \Fp + \Fq t^2$, of cardinality $pq$.
+  \item \emph{Case $m \ge 4$ even.} In (I) with $k = 1$ and $c = 1$, the $t^3$-coefficient of $a \cdot t^2$ is $a_1$; since $3 \le m-1$ is odd, this forces $a_1 = 0$, so all odd coefficients of $a$ vanish. Condition (II) computes $a \cdot t = \sum_{2j \le m-2} a_{2j} t^{2j+1}$, which belongs to $H_m$ if and only if $a_0 \in \Fp$ and $a_{2j} = 0$ for every even $2j$ with $2 \le 2j \le m-2$. Because $m$ is even, $m - 2$ is the largest even index below $m$, so $a_j = 0$ for all $1 \le j \le m-1$. Conversely, every $a_0 \in \Fp$ preserves the $\Fp$-subspace $H_m$. Hence $\Stab_\times(H_m) = \Fp$, of cardinality $p$.
+  \item \emph{Case $m \ge 5$ odd.} As in the even case, $a \cdot t^2 \in H_m$ forces $a_1 = 0$, so all odd coefficients of $a$ vanish, and $a \cdot t \in H_m$ forces $a_0 \in \Fp$ and $a_{2j} = 0$ for all even $2j$ with $2 \le 2j \le m-3$. The sole remaining even index is $2j = m-1$, for which $t^{m-1} \cdot t = 0$ in $R_m$. For any $a = a_0 + a_{m-1} t^{m-1}$ ($a_0 \in \Fp$, $a_{m-1} \in \Fq$) and $h \in H_m$, we have $a h = a_0 h + a_{m-1} h_0 t^{m-1} \in H_m$ since $m - 1$ is even. Thus $\Stab_\times(H_m) = \Fp + \Fq t^{m-1}$, of cardinality $pq$.
+\end{itemize}
+
+Finally, to bound the approximate-stabilizer defect $\Phi_{H_m}(x) := \dim_{\Fp}(H_m + x H_m) - \dim_{\Fp}(H_m)$ for every $x \in S_m$, note that $S_m$ is a subring of $R_m$, so $x S_m \subseteq S_m \subseteq H_m$. Hence
+\[
+  H_m + x H_m = H_m + x(S_m + \Fp \cdot t) = H_m + \Fp \cdot (x t).
+\]
+Since $\Fp \cdot (x t)$ has $\Fp$-dimension at most $1$, we conclude that $\Phi_{H_m}(x) \le 1$ for all $x \in S_m$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:obstruction-atlas}(d)]
+First, over $\FF_2$, let $u = t^2 + t^3 \in \FF_2[[t]]$ and consider the non-monomial subring $S_m^{\mathrm{nm}} = \FF_2[[u]]/(t^m) \subseteq \FF_2[t]/(t^m)$. Since $v_t(u^k) = 2k$, the powers $1, u, u^2, \dots, u^{\lceil m/2 \rceil - 1}$ have strictly increasing even valuations $0, 2, \dots, 2(\lceil m/2 \rceil - 1) < m$, whereas $u^k \equiv 0 \pmod{t^m}$ for all $k \ge \lceil m/2 \rceil$. Therefore $\{u^k \bmod t^m : 0 \le k < \lceil m/2 \rceil\}$ is an $\FF_2$-basis of $S_m^{\mathrm{nm}}$, giving $|S_m^{\mathrm{nm}}| = 2^{\lceil m/2 \rceil}$. Moreover, every nonzero element of $S_m^{\mathrm{nm}}$ has even valuation and $|\pi_k(S_m^{\mathrm{nm}})| = 2^{\lceil k/2 \rceil}$ for all $1 \le k \le m$, so $S_m^{\mathrm{nm}}$ is the truncation of the proper closed subfield $\FF_2((u)) \subsetneq \FF_2((t))$ (with ramification index $2$ and residue degree $1$) and is trapped in the twisted tree $\calT_{2,1,1}(m)$ of~\cite{CharpSP26}, while failing to coincide with $\FF_2[[t^2]]/(t^m)$ for $m \ge 4$.
+
+To determine $S_m^{\mathrm{nm}} \cap \FF_2[[t^2]]/(t^m)$, observe that in characteristic $2$, $u^2 = t^4 + t^6 \in \FF_2[[t^2]]$, so $u^{2j} = (t^4 + t^6)^j \in \FF_2[[t^2]]/(t^m)$ for all $0 \le 2j < \lceil m/2 \rceil$ (a total of $\lceil m/4 \rceil$ linearly independent elements). Conversely, suppose $x = \sum_{k=0}^{\lceil m/2 \rceil - 1} c_k u^k \in S_m^{\mathrm{nm}} \cap \FF_2[[t^2]]/(t^m)$. Subtracting the even-index part leaves $y = \sum_{2j+1 < \lceil m/2 \rceil} c_{2j+1} u^{2j+1} \in \FF_2[[t^2]]/(t^m)$. For each $j \ge 0$,
+\[
+  u^{2j+1} = (t^2 + t^3)(t^4 + t^6)^j = t^2(t^4 + t^6)^j + t^3(t^4 + t^6)^j,
+\]
+whose odd-degree part begins with $t^{4j+3}$. If $j_0$ is the smallest index with $c_{2j_0+1} = 1$, then the $t^{4j_0+3}$-coefficient of $y$ is $1$, which contradicts $y \in \FF_2[[t^2]]/(t^m)$ unless $4j_0 + 3 \ge m$; since $4j_0 + 2 = 2(2j_0+1) \le m - 1$, this can happen only when $4j_0 + 3 = m$ (i.e., $m \equiv 3 \pmod 4$, where $u^{(m-3)/2} \equiv t^{m-1} \pmod{t^m}$). Thus
+\[
+  \dim_{\FF_2}\bigl(S_m^{\mathrm{nm}} \cap \FF_2[[t^2]]/(t^m)\bigr) = \lceil m/4 \rceil + \mathbf{1}_{m \equiv 3 \pmod 4},
+\]
+so the intersection has exact asymptotic dimension $1/4$.
+
+Second, for $m \ge 2$ and arbitrary $\Fq$, let $A_m = t\Fq[[t^2]]/(t^m) \subseteq R_m$ and let $X, X', Y, Z$ be independent copies of $\Unif(A_m)$. Because $A_m$ is an $\Fq$-subspace supported on the $\lfloor m/2 \rfloor$ odd degrees $\{1, 3, \dots, 2\lfloor m/2 \rfloor - 1\}$, we have $|A_m| = q^{\lfloor m/2 \rfloor}$, $H(X) = \lfloor m/2 \rfloor \log q$, and $X + X' \sim \Unif(A_m)$, giving $H(X + X') = H(X)$. On the other hand, every product of two elements of $A_m$ lies in the $\Fq$-subspace $E_m := t^2 \Fq[[t^2]]/(t^m)$, which is supported on the $d_m := \lceil m/2 \rceil - 1$ even degrees $\{2, 4, \dots, 2d_m\}$. Since $d_m \le \lfloor m/2 \rfloor$, we have
+\[
+  H(X \cdot X') \le \log |E_m| = d_m \log q \le \lfloor m/2 \rfloor \log q = H(X).
+\]
+Furthermore, $A_m$ and $E_m$ have disjoint supports (odd versus even degrees), so $A_m \cap E_m = \{0\}$ and the addition map $A_m \times E_m \to A_m \oplus E_m$ is a bijection. By independence of $X$ from $(Y,Z)$, this bijection yields
+\[
+  H(X + YZ) = H(X, YZ) = H(X) + H(YZ), \qquad\text{i.e.,}\qquad H(X + YZ) - H(X) = H(YZ).
+\]
+Finally, write $Y = t U$ and $Z = t V$, where the reductions $\bar{U}, \bar{V}$ modulo $t^{m-2}$ are independent and uniform on $T_{m-2} := \Fq[[t^2]]/(t^{m-2})$, a local ring of cardinality $q^{d_m}$, and $YZ = t^2 \bar{U}\bar{V}$. The upper bound $H(YZ) \le \log |E_m| = d_m \log q$ is immediate. For the lower bound, note that the event $\{v_t(Y) = 1\}$ occurs precisely when the $t^1$-coefficient of $Y$ is nonzero, which has probability $1 - q^{-1}$. Conditioned on any $y \in A_m$ with $v_t(y) = 1$, the reduction $\bar{u} \in T_{m-2}$ has nonzero constant term and is therefore a unit in $T_{m-2}$; hence $\bar{V} \mapsto t^2 \bar{u} \bar{V}$ is a bijection $T_{m-2} \to E_m$, giving $H(y Z) = \log |E_m| = d_m \log q$. Averaging over $Y$ yields
+\[
+  H(YZ) \ge H(YZ \mid Y) \ge \mathbb{P}\bigl(v_t(Y) = 1\bigr) \cdot d_m \log q = (1 - q^{-1}) d_m \log q.
+\]
+Since $d_m = \lceil m/2 \rceil - 1$ satisfies $d_m = \lfloor m/2 \rfloor - 1$ for even $m$ and $d_m = \lfloor m/2 \rfloor$ for odd $m$, we have in particular $(1 - q^{-1})(\lfloor m/2 \rfloor - 1)\log q \le H(YZ) \le d_m \log q$, with both bounds equal to $\lfloor m/2 \rfloor - 1$ (times $(1-q^{-1})\log q$ and $\log q$) whenever $m$ is even.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:frobenius-coin}}
+
+\begin{proof}[Proof of Proposition~\ref{prop:frobenius-coin}(a)]
+Let $S \subseteq R_m$ be a subring, let $x \in S$, and write $x = c + y$ with $c = x \bmod t \in E_0 \subseteq \Fq$ (where $E_0 = \FF_{p^{e_0}}$) and $y \in t R_m$. Because $R_m$ has characteristic $p$, the $p^{e_0 r}$-th power map is additive on $R_m$, so
+\[
+  x^{p^{e_0 r}} = (c + y)^{p^{e_0 r}} = c^{p^{e_0 r}} + y^{p^{e_0 r}}.
+\]
+Since $c \in \FF_{p^{e_0}}$, we have $c^{p^{e_0 r}} = c$ for every $r \ge 1$. When $p^{e_0 r} \ge m$, we also have $y^{p^{e_0 r}} \in t^{p^{e_0 r}} R_m = 0$ in $R_m$. Thus $c = x^{p^{e_0 r}} \in S$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:frobenius-coin}(b)]
+Let $a_1, \dots, a_r \ge 1$ be positive integers, set $d_i = \gcd(a_1, \dots, a_i)$ for $1 \le i \le r$, and define the Brauer number~\cite{Bra42}
+\[
+  B_r = \sum_{i=2}^r a_i\Bigl(\frac{d_{i-1}}{d_i} - 1\Bigr)
+\]
+(with $B_1 = 0$). We first prove by induction on $r \ge 1$ that every integer $n \ge B_r$ divisible by $d_r$ lies in the additive submonoid $\langle a_1, \dots, a_r \rangle = \sum_{i=1}^r \NN a_i$. For $r = 1$, $d_1 = a_1$ and $B_1 = 0$, so any $n \ge 0$ with $a_1 \mid n$ lies in $\NN a_1$. For $r \ge 2$, assume the claim holds for $r - 1$, and let $n \ge B_r$ satisfy $d_r \mid n$. Put $e = d_{r-1}/d_r \ge 1$. Because $\gcd(e, a_r/d_r) = \gcd(d_{r-1}, a_r)/d_r = 1$, there exists a unique integer $k \in \{0, 1, \dots, e-1\}$ such that $k (a_r / d_r) \equiv n / d_r \pmod e$. Then $u := n - k a_r$ is divisible by $d_{r-1}$ and satisfies
+\[
+  u = n - k a_r \ge B_r - (e - 1) a_r = B_{r-1}.
+\]
+By the inductive hypothesis, $u \in \langle a_1, \dots, a_{r-1} \rangle$, whence $n = u + k a_r \in \langle a_1, \dots, a_r \rangle$.
+
+Moreover, whenever $1 \le a_i \le L$ for all $1 \le i \le r$ and $d_r = 1$, each ratio $e_i := d_{i-1}/d_i \ge 1$ satisfies $e_i - 1 \le (e_i - 1) d_i = d_{i-1} - d_i$, so telescoping yields
+\[
+  B_r = \sum_{i=2}^r a_i\Bigl(\frac{d_{i-1}}{d_i} - 1\Bigr) \le L \sum_{i=2}^r (d_{i-1} - d_i) = L(d_1 - d_r) = L(a_1 - 1) \le L(L - 1).
+\]
+
+We now prove the \emph{Generalized Non-Surjective Conductor}. Let $S \subseteq R_m$ be a subring (not assumed unital or residue-surjective). Suppose there exist an integer $N \ge 0$, elements $u_1, \dots, u_f \in S$ with $v_t(u_j) = N$ whose leading coefficients $\lc(u_1), \dots, \lc(u_f)$ form an $\Fp$-basis of $\Fq$, and elements $x_1, \dots, x_r \in S$ with valuations $a_i = v_t(x_i) \ge 1$ satisfying $\gcd(a_1, \dots, a_r) = 1$. Put $M = \min(m, N + B_r)$. We show by downward induction on $k \in \{M, M+1, \dots, m\}$ that $t^k R_m \subseteq S$. The base case $k = m$ is trivial since $t^m R_m = \{0\}$. Assume $M \le k < m$ and $t^{k+1} R_m \subseteq S$. Then $k - N \ge B_r$, so by the Brauer--Frobenius theorem (with $d_r = 1$) there exist $c_1, \dots, c_r \in \NN$ with $k - N = \sum_{i=1}^r c_i a_i$. Define $z_j \in S$ ($1 \le j \le f$) by setting $z_j = u_j$ if $k = N$, and $z_j = w u_j$ with $w := \prod_{i=1}^r x_i^{c_i} \in S$ if $k > N$ (in which case $\sum_i c_i \ge 1$, so $w$ is a nonempty product in $S$). Writing $\lambda = 1$ when $k = N$ and $\lambda = \lc(w) \in \Fq^\times$ when $k > N$, each $z_j$ has exact valuation $k$ and leading coefficient $\lambda \lc(u_j)$. Because multiplication by $\lambda \in \Fq^\times$ is an $\Fp$-linear automorphism of $\Fq$, the elements $\lambda \lc(u_1), \dots, \lambda \lc(u_f)$ form an $\Fp$-basis of $\Fq$. Hence for any $c \in \Fq$ there exist $\alpha_1, \dots, \alpha_f \in \Fp$ with $\sum_{j=1}^f \alpha_j \lambda \lc(u_j) = c$. Since $S$ is an additive subgroup of the characteristic-$p$ ring $R_m$, it is an $\Fp$-vector space, so $z := \sum_{j=1}^f \alpha_j z_j \in S$ satisfies $z = c t^k + r$ for some $r \in t^{k+1} R_m$. By the inductive hypothesis $r \in S$, whence $c t^k = z - r \in S$. As $c \in \Fq$ is arbitrary, $t^k R_m = \Fq t^k + t^{k+1} R_m \subseteq S$, completing the induction and proving $t^{\min(m, N + B_r)} R_m \subseteq S$.
+
+In particular, when $S \bmod t = \Fq$, Part~(a) (or simply lifting any $\Fp$-basis of $\Fq$ to elements of valuation $0$ in $S$) fulfills the hypothesis with $N = 0$, immediately yielding the standard residue-surjective conductor $t^{\min(m, B_r)} R_m \subseteq S$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:frobenius-coin}(c)]
+Let $S \subseteq R_m$ be a subring with $|S| \le q^{(1-\eta)m}$ for some $\eta \in (0,1)$, and set $L = \lfloor \sqrt{\eta m} \rfloor$. Suppose for contradiction that simultaneously $S \bmod t = \Fq$ and $\gcd(\Gamma(S) \cap [1, L]) = 1$, where $\Gamma(S) = \{v_t(x) : x \in S \setminus \{0\}\}$. Then $\Gamma(S) \cap [1, L]$ is nonempty (so $L \ge 1$) and contains a finite subset $a_1, \dots, a_r \in [1, L]$ with $\gcd(a_1, \dots, a_r) = 1$. By Part~(b), the residue-surjective conductor gives $t^{\min(m, B_r)} R_m \subseteq S$ with
+\[
+  B_r \le L(L - 1) = L^2 - L \le \eta m - 1 < \eta m \le m.
+\]
+Therefore $m - B_r > (1 - \eta)m$, and consequently $|S| \ge |t^{B_r} R_m| = q^{m - B_r} > q^{(1-\eta)m}$, contradicting $|S| \le q^{(1-\eta)m}$.
+
+To see that the $\sqrt{\eta m}$ threshold is sharp up to a constant factor, fix an integer $a \ge 2$ and $m \ge a(a-1)$, and let $S = \Fq[[t^a, t^{a+1}]]/(t^m) \subseteq R_m$. We have $S \bmod t = \Fq$ and $\gcd(\Gamma(S) \cap [1, a+1]) = \gcd(a, a+1) = 1$. An integer $k \ge 0$ with Euclidean division $k = q_0 a + r_0$ ($0 \le r_0 \le a-1$) belongs to $\langle a, a+1 \rangle$ if and only if $q_0 \ge r_0$: if $q_0 \ge r_0$ then $k = (q_0 - r_0)a + r_0(a+1)$, while if $k = i a + j(a+1)$ then $j \equiv r_0 \pmod a$ implies $j \ge r_0$ and hence $q_0 a + r_0 \ge r_0(a+1)$, so $q_0 \ge r_0$. In particular, $k = a(a-1) - 1 = (a-2)a + (a-1)$ is missed (the exact Frobenius number of $\{a, a+1\}$), and the exact number of missed exponents in $\{0, \dots, m-1\}$ is $\sum_{q_0=0}^{a-2} (a - 1 - q_0) = a(a-1)/2$. Hence $|S| = q^{m - a(a-1)/2} = q^{(1-\eta)m}$ with $\eta = \frac{a(a-1)}{2m}$, so $a + 1 = \sqrt{2\eta m} + O(1)$.
+
+Finally, we deduce the Chabauty rigidity statement. Let $(S_{m_k})_{k \ge 1}$ be a sequence of subrings $S_{m_k} \le R_{m_k}$ with $m_k \to \infty$ and $\limsup_{k \to \infty} (\log_q |S_{m_k}|)/m_k < 1$, and identify each $S_{m_k}$ with its closed pullback $\widetilde{S}_{m_k} := \pi_{m_k}^{-1}(S_{m_k}) \le \OK$. Let $S_\infty \subseteq \OK$ be any Chabauty limit of a convergent subsequence of $(\widetilde{S}_{m_k})$ (passing to that subsequence, write $\widetilde{S}_{m_k} \to S_\infty$). By continuity of subtraction and multiplication on $\OK$, $S_\infty$ is a closed subring of $\OK$. We claim that $S_\infty$ is not open in $\OK$. Suppose to the contrary that $S_\infty$ is open; since $0 \in S_\infty$ and $S_\infty$ is an additive subgroup, there exists an integer $N \ge 1$ such that $t^N \OK \subseteq S_\infty$ \textup{(}replacing $N = 0$ by $N = 1$ if $S_\infty = \OK$\textup{)}. Fix an $\Fp$-basis $\{\beta_1, \dots, \beta_f\}$ of $\Fq$. Then $\beta_1 t^N, \dots, \beta_f t^N$ and $t^{N+1}$ all lie in $S_\infty$. By Chabauty convergence $\widetilde{S}_{m_k} \to S_\infty$, for all sufficiently large $k$ (with $m_k > N^2 + N - 1$) there exist elements $u_1^{(k)}, \dots, u_f^{(k)}, v^{(k)} \in \widetilde{S}_{m_k}$ satisfying
+\[
+  u_j^{(k)} \equiv \beta_j t^N \pmod{t^{N+1}} \quad (1 \le j \le f), \qquad v^{(k)} \equiv t^{N+1} \pmod{t^{N+2}}.
+\]
+Reducing modulo $t^{m_k}$, the elements $u_1^{(k)}, \dots, u_f^{(k)} \in S_{m_k}$ have exact valuation $N \ge 1$ with $\Fp$-basis leading coefficients $\beta_1, \dots, \beta_f$, while $x_1 = u_1^{(k)}$ and $x_2 = v^{(k)}$ in $S_{m_k}$ have coprime positive valuations $a_1 = N \ge 1$ and $a_2 = N + 1$, with Brauer number $B_2 = (N+1)(N-1) = N^2 - 1 \ge 0$. Applying the Generalized Non-Surjective Conductor from Part~(b)---which requires no residue surjectivity, and therefore rules out even open subrings such as $\Fp + t^N \OK$ with $S_\infty \bmod t \subsetneq \Fq$---yields
+\[
+  t^{N + B_2} R_{m_k} = t^{N^2 + N - 1} R_{m_k} \subseteq S_{m_k}
+\]
+for all sufficiently large $k$. Consequently $|S_{m_k}| \ge q^{m_k - (N^2 + N - 1)}$, giving $\liminf_{k \to \infty} (\log_q |S_{m_k}|)/m_k \ge 1$, a contradiction. Therefore $S_\infty$ is a closed subring of $\OK$ that is not open in $K$. By the self-contained Lemma~\ref{lem:closed-subring-open-in-frac} \textup{(}requiring no external companion-preprint dependency; cf.~\cite{CharpProj26}\textup{)}, $S_\infty$ is either finite or infinite with $F := \Frac(S_\infty) \subsetneq K$ a proper closed finite-index subfield of $K$, in which case $F$ is the unique minimal closed subfield of $K$ containing $S_\infty$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:entropic-ring}: BSG-Free Entropic Engine}\label{sec:entropic}
+
+Throughout this section, fix a prime $p$, a prime power $q = p^f$ ($f \ge 1$), and an integer $m \ge 1$, and write $R_m = \Fq[t]/(t^m)$ with truncation projections $\pi_k : R_m \to R_k$ ($1 \le k \le m$). All Shannon entropies $H(\cdot)$ and entropic Ruzsa distances $d[X; Y] := H(X - Y) - \frac{1}{2}H(X) - \frac{1}{2}H(Y)$ (evaluated on independent copies) use natural logarithms. For an $\Fp$-subspace $H \le R_m$ and any $b \in R_m$, we set
+\[
+  \Phi_H(b) := \dim_{\Fp}(H + bH) - \dim_{\Fp}(H) \in \ZZ_{\ge 0},
+\]
+and write $U_H$ for a random variable uniformly distributed on $H$. Every step of Theorem~\ref{thm:entropic-ring} is proved completely self-containedly below (without black-boxing the scale-bridging or ratio-descent interface from~\cite{CharpSP26}), and the entire finite-ring engine is independently machine-verified in Lean~4.36.0 (\texttt{EntropicStabilizerCore.lean} and \texttt{EntropicRingClassification.lean}).
+
+\subsection{Homomorphism Contraction and the Five-Line Entropic Stabilizer Bound}
+
+We first record the exact homomorphism monotonicity properties for additive doubling and entropic Ruzsa distance.
+
+\begin{lemma}[Homomorphism Doubling Monotonicity and Ruzsa Contraction]\label{lem:hom-contraction}
+Let $\phi : G \to W$ be any group homomorphism between finite abelian groups, and let $A, B$ be independent $G$-valued random variables. Then:
+\begin{enumerate}
+  \item[\emph{(a)}] $H(\phi(A) + \phi(B)) - H(\phi(A)) \le H(A + B) - H(A)$.
+  \item[\emph{(b)}] $d[\phi(A); \phi(B)] \le d[A; B]$.
+  \item[\emph{(c)}] For every subgroup $H \le G$ and every $G$-valued random variable $X$ with independent $U_H \sim \Unif(H)$,
+  \[
+    \log |\phi(H)| \ge H(\phi(X)) - 2\, d[X; U_H].
+  \]
+  In particular, for $\phi = \pi_\ell : R_m \to R_\ell$ ($1 \le \ell \le m$), $\log |\pi_\ell(H)| \ge H(\pi_\ell(X)) - 2\, d[X; U_H]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\phi(A + B) = \phi(A) + \phi(B)$ is a deterministic function of $A + B$, the chain rule and conditioning monotonicity yield
+\begin{align*}
+  H(A + B) - H(\phi(A) + \phi(B))
+  &= H\bigl(A + B \mid \phi(A) + \phi(B)\bigr) \\
+  &\ge H\bigl(A + B \mid \phi(A) + \phi(B),\, B\bigr)
+   = H\bigl(A \mid \phi(A),\, B\bigr)
+   = H\bigl(A \mid \phi(A)\bigr)
+   = H(A) - H(\phi(A)),
+\end{align*}
+where we used independence of $A$ and $B$ and the fact that $\phi(A + B) - \phi(B) = \phi(A)$. Rearranging gives~(a).
+
+For~(b), applying the same lower bound to $A - B$ conditioned first on $B$ and symmetrically on $A$ gives
+\[
+  H(A - B) - H(\phi(A) - \phi(B)) \ge H(A) - H(\phi(A))
+  \quad\text{and}\quad
+  H(A - B) - H(\phi(A) - \phi(B)) \ge H(B) - H(\phi(B)).
+\]
+Averaging the two inequalities and rearranging yields $d[\phi(A); \phi(B)] \le d[A; B]$.
+
+For~(c), since $\phi : H \to \phi(H)$ is a surjective group homomorphism with constant fiber size $|H \cap \ker\phi|$, the pushforward $\phi(U_H)$ is uniformly distributed on $\phi(H)$, so $H(\phi(U_H)) = \log |\phi(H)|$. By the elementary bound $\frac{1}{2}|H(U) - H(V)| \le d[U; V]$ (as $H(U - V) \ge \max(H(U), H(V))$ for independent $U, V$) and part~(b),
+\[
+  \tfrac{1}{2}\bigl(H(\phi(X)) - \log |\phi(H)|\bigr) \le d[\phi(X); \phi(U_H)] \le d[X; U_H],
+\]
+which rearranges immediately to~(c).
+\end{proof}
+
+We now prove the exact five-line zero-divisor-compatible entropic approximate-stabilizer inequality (Theorem~\ref{thm:entropic-ring}(a)(i)).
+
+\begin{lemma}[Five-Line Zero-Divisor Entropic Stabilizer Bound]\label{lem:five-line-stab}
+Let $R$ be a finite commutative ring, let $H \le (R, +)$ be an additive subgroup, let $X$ be an $R$-valued random variable, and let $X', U_H, U'_H$ be mutually independent copies with $X' \stackrel{d}{=} X$ and $U_H, U'_H \sim \Unif(H)$. Then for \emph{every} $b \in R$ \textup{(}unit or zero-divisor\textup{)},
+\[
+  H(U_H + b U'_H) - H(U_H) \le \bigl(H(X + b X') - H(X)\bigr) + 2\, d[X; U_H].
+\]
+In particular, when $R = R_m$ and $H \le R_m$ is an $\Fp$-subspace, since $U_H + b U'_H \sim \Unif(H + bH)$,
+\[
+  \Phi_H(b) \log p = H(U_H + b U'_H) - H(U_H) \le \bigl(H(X + b X') - H(X)\bigr) + 2\, d[X; U_H].
+\]
+\end{lemma}
+
+\begin{proof}
+Recall the Kaimanovich--Vershik--Madiman (KVM) submodularity inequality: for any three independent random variables $A, B, C$ in a finite abelian group, $H(A + B + C) + H(B) \le H(A + B) + H(B + C)$ (equivalently $I(A + B; B + C \mid A + B + C) \ge 0$, since $(A+B+C, A+B, B+C)$ determines $(A, B, C)$). Applying independence, KVM twice, and Lemma~\ref{lem:hom-contraction}(a) with the additive homomorphism $\phi_b(z) := b z$ gives:
+\begin{align*}
+  H(U_H + b U'_H)
+  &\le H(U_H + X + b X' + b U'_H) \\
+  &\le H(U_H + X) + H(X + b X' + b U'_H) - H(X) \\
+  &\le H(U_H + X) - H(X) + H(X + b X') + \bigl(H(b X' + b U'_H) - H(b X')\bigr) \\
+  &\le H(U_H + X) - H(X) + H(X + b X') + \bigl(H(X' + U'_H) - H(X')\bigr) \\
+  &= H(X + b X') + 2 H(X + U_H) - 2 H(X).
+\end{align*}
+Because $H$ is a subgroup, $-U_H \stackrel{d}{=} U_H$, so $H(X + U_H) = H(X - U_H) = d[X; U_H] + \frac{1}{2}H(X) + \frac{1}{2}H(U_H)$. Substituting this into the display above cancels $H(X)$ and $H(U_H)$ identically:
+\[
+  H(U_H + b U'_H) - H(U_H) \le \bigl(H(X + b X') - H(X)\bigr) + 2\, d[X; U_H].
+\]
+Finally, $(u_1, u_2) \mapsto u_1 + b u_2$ is a surjective additive homomorphism $H \times H \to H + bH$, so $U_H + b U'_H$ is uniform on $H + bH$, giving $H(U_H + b U'_H) - H(U_H) = \log(|H + bH| / |H|) = \Phi_H(b)\log p$.
+\end{proof}
+
+\subsection{Self-Contained Kneser--Mann Scale Bridging and Direct Affine Ratio-Subfield Descent}
+
+To keep the proof of Theorem~\ref{thm:entropic-ring}(b) 100\% self-contained and transparently verify why the product length $r_{\mathrm{tot}} = (f-1)(8r_0 + 1) + 2r_0 + 2r_1$ is independent of $\eta$ (and why no unit-support restriction on $B^*$ is required), we explicitly record both the small-scale-plus-full-scale Kneser--Mann lift and the direct affine ratio-subfield descent for an arbitrary subset $B^* \subseteq R_m$.
+
+\begin{lemma}[Self-Contained Quantitative Kneser--Mann Scale-Bridging Lift]\label{lem:kneser-mann-self}
+Let $\kappa \in (0, 1]$, $\delta_0 \in (0, 1/4]$, and set $r_0 := \lfloor 4/\kappa \rfloor$, $r_1 := \lceil 3/\kappa \rceil$. Suppose $m \ge 1$, $T_0 \subseteq [0, m) \cap \ZZ$, $L_0 := \lceil \delta_0 m \rceil \le m$, $A_0 := T_0 \cap [0, L_0)$, and $M^* := \max(A_0)$ satisfy:
+\begin{enumerate}
+  \item[\emph{(i)}] $0 \in T_0$ and $\gcd(A_0) = 1$;
+  \item[\emph{(ii)}] $|T_0 \cap [0, k)| \ge \kappa k - \varepsilon_B m$ for every integer $k \in [1, m]$, where $\varepsilon_B m + 1 \le \frac{\kappa^2 \delta_0}{20}\, m$.
+\end{enumerate}
+Then $M^* \in [\frac{19}{20}\kappa \delta_0 m,\, \delta_0 m)$ with $M^* \ge 1$, $[r_0 M^*, (r_0 + 1) M^*] \cap \ZZ \subseteq (2 r_0) A_0$, and the $(2r_0 + 2r_1)$-fold sumset of $T_0$ covers the entire upper interval:
+\[
+  \bigl[(r_0 + r_1) M^*,\; m\bigr) \cap \ZZ \;\subseteq\; (2 r_0 + 2 r_1) T_0.
+\]
+Crucially, $r_0$ and $r_1$ depend \emph{only} on $\kappa$ \textup{(}completely independent of $\delta_0, \eta, m$\textup{)}: small-scale $A_0 \subseteq [0, L_0)$ builds a contiguous block of length $(r_1 + 1) M^*$, while Mann's theorem acts on full-scale $M^*$-blocks across all of $[0, m)$.
+\end{lemma}
+
+\begin{proof}
+Since $L_0 = \lceil \delta_0 m \rceil \ge \delta_0 m$ and $\varepsilon_B m + 1 \le \frac{\kappa^2}{20}\delta_0 m \le \frac{\kappa^2}{20} L_0$, hypothesis~(ii) at $k = L_0$ gives
+\[
+  |A_0| - 1 \ge \kappa L_0 - (\varepsilon_B m + 1) \ge \kappa\Bigl(1 - \frac{\kappa}{20}\Bigr) L_0 \ge \frac{19}{20} \kappa L_0 \ge \frac{19}{20} \kappa \delta_0 m > 0.
+\]
+Because $A_0 \subseteq [0, M^*]$ and $M^* \le L_0 - 1 < \delta_0 m$, we obtain $1 \le \frac{19}{20}\kappa \delta_0 m \le |A_0| - 1 \le M^* < \delta_0 m \le m/4$.
+
+\smallskip
+\noindent\emph{Step 1 (Small-scale Kneser covering mod $M^*$).}
+Let $\overline{A_0} := A_0 \bmod M^* \subseteq \ZZ / M^*\ZZ$. Since $0, M^* \in A_0$ map to $0 \bmod M^*$ and every other element of $A_0$ lies in $[1, M^* - 1]$, we have $|\overline{A_0}| = |A_0| - 1 \ge \frac{19}{20}\kappa M^*$, and $\gcd(A_0) = 1$ implies $\overline{A_0}$ generates $\ZZ / M^*\ZZ$. Suppose for contradiction that $r_0 \overline{A_0} \neq \ZZ / M^*\ZZ$, and let $K_0 \subsetneq \ZZ / M^*\ZZ$ be the stabilizer of $r_0 \overline{A_0}$. By Kneser's addition theorem~\cite{Kne55},
+\[
+  |r_0 \overline{A_0}| \ge r_0 |\overline{A_0} + K_0| - (r_0 - 1)|K_0| = \bigl(r_0(s_0 - 1) + 1\bigr)|K_0|,
+\]
+where $s_0 := |\overline{A_0} + K_0| / |K_0| \in \ZZ$. Because $\overline{A_0}$ generates $\ZZ/M^*\ZZ$ and $K_0$ is proper, $\overline{A_0}$ meets at least two $K_0$-cosets, so $s_0 \ge 2$ and hence $s_0 - 1 \ge s_0 / 2$. Since $s_0 |K_0| = |\overline{A_0} + K_0| \ge |\overline{A_0}| \ge \frac{19}{20}\kappa M^*$ and $r_0 = \lfloor 4/\kappa \rfloor > 4/\kappa - 1 \ge 3/\kappa$ (as $4/\kappa \ge 4$), we deduce
+\[
+  M^* > |r_0 \overline{A_0}| \ge \Bigl(\frac{r_0}{2} s_0 + 1\Bigr)|K_0| > \frac{r_0}{2}|\overline{A_0}| > \frac{3}{2\kappa} \cdot \frac{19}{20}\kappa M^* = \frac{57}{40} M^* > M^*,
+\]
+a contradiction. Thus $r_0 \overline{A_0} = \ZZ/M^*\ZZ$ unconditionally for every $\kappa \in (0, 1]$.
+
+For each residue $j \in [0, M^*)$, pick $x_j \in r_0 A_0$ with $x_j \equiv j \pmod{M^*}$. Since $x_j \le r_0 M^*$, write $x_j = q_j M^* + j$ ($0 \le q_j \le r_0$). Adding $(r_0 - q_j) M^* + q_j \cdot 0 \in r_0 A_0$ places $r_0 M^* + j \in (2r_0) A_0$. Together with $(r_0 + 1) M^* \in (2r_0) A_0$ and $r_1 \{0, M^*\} \subseteq r_1 A_0$, we obtain both $[r_0 M^*, (r_0 + 1)M^*] \cap \ZZ \subseteq (2r_0) A_0$ and the contiguous base interval
+\begin{equation}\label{eq:base-int}
+  I := \bigl[r_0 M^*,\; (r_0 + r_1 + 1) M^*\bigr] \cap \ZZ \;\subseteq\; (2 r_0 + r_1) A_0 \;\subseteq\; (2 r_0 + r_1) T_0.
+\end{equation}
+
+\smallskip
+\noindent\emph{Step 2 (Full-scale coarse-grained block covering via Mann~\cite{Man42}).}
+Put $N := \lfloor m / M^* \rfloor - 1 \ge 3$ (since $M^* < m/4$) and define the coarse-grained block set across the \emph{entire} scale $[0, m)$:
+\[
+  B := \bigl\{j \in \{0, 1, \dots, N\} : T_0 \cap [j M^*, (j + 1) M^*) \neq \emptyset\bigr\}.
+\]
+Clearly $0 \in B$ (since $0 \in T_0$) and $1 \in B$ (since $M^* \in T_0 \cap [M^*, 2M^*)$). For every $1 \le J \le N$:
+\begin{itemize}
+  \item If $1 \le J \le \lfloor 3/\kappa \rfloor$, then $1 \in B$ already gives $|B \cap [1, J]| \ge 1 \ge \frac{\kappa}{3} J$.
+  \item If $J > \lfloor 3/\kappa \rfloor$, then $J > 3/\kappa$, $(J+1)M^* \le m$, and $\frac{\varepsilon_B m}{M^*} < \frac{\kappa^2\delta_0/20}{\frac{1}{2}\kappa\delta_0} = \frac{\kappa}{10}$. Counting elements of $T_0 \cap [0, (J+1)M^*)$ across the $J + 1$ blocks of length $M^*$ yields
+  \[
+    1 + |B \cap [1, J]| = |B \cap [0, J]| \ge \frac{|T_0 \cap [0, (J+1)M^*)|}{M^*} \ge \kappa(J + 1) - \frac{\varepsilon_B m}{M^*} > \kappa J + \frac{9}{10}\kappa,
+  \]
+  and subtracting $1 < \frac{\kappa}{3} J$ gives $|B \cap [1, J]| > \frac{2}{3}\kappa J \ge \frac{\kappa}{3} J$.
+\end{itemize}
+Hence the restricted Schnirelmann density of $B$ on $\{1, \dots, N\}$ is at least $\kappa / 3$. By Mann's theorem~\cite{Man42} iterated $r_1 = \lceil 3/\kappa \rceil$ times (using $0 \in B$), $\{0, 1, \dots, N\} \subseteq r_1 B$.
+
+\smallskip
+\noindent\emph{Step 3 (Combining full-scale $r_1 T_0$ with base interval $I$).}
+For each $k \in \{0, \dots, N\}$, write $k = j_1 + \dots + j_{r_1}$ ($j_i \in B$) and pick $x_i \in T_0 \cap [j_i M^*, (j_i + 1) M^*)$ to get $y_k := x_1 + \dots + x_{r_1} \in r_1 T_0 \cap [k M^*, (k + r_1) M^*)$. Given any integer $z \in [(r_0 + r_1) M^*, m)$, set $k := \lfloor z / M^* \rfloor - r_0 - r_1 \in [0, N]$. Then $z - (r_0 + r_1 + 1)M^* < k M^* \le y_k < (k + r_1)M^* \le z - r_0 M^*$, so $z - y_k \in I \subseteq (2r_0 + r_1) T_0$ by~\eqref{eq:base-int}, whence $z = (z - y_k) + y_k \in (2r_0 + 2r_1) T_0$.
+\end{proof}
+
+Next, we record the direct affine ratio-subfield descent for an arbitrary (not necessarily unit-supported!) subset $B^* \subseteq R_m$. Define the leading-difference $\Fp$-subspaces
+\begin{equation}\label{eq:Wv-direct}
+  W_0 := \Fp \cdot 1 + \Span_{\Fp}\bigl\{\lc(w) : w \in B^* - B^*,\; v_t(w) = 0\bigr\},
+  \qquad
+  W_v := \Span_{\Fp}\bigl\{\lc(w) : w \in B^* - B^*,\; v_t(w) = v\bigr\} \;\;(v \ge 1),
+\end{equation}
+and set $T_0 := \{v \in [0, m) : W_v \neq \{0\}\}$ (so $0 \in T_0$ via $1 \in W_0$, where $\Phi_H(1) = 0$). For $A_0 := T_0 \cap [0, \delta_0 m)$, $K \ge 1$, and $u \ge 0$, define $U^{(K)}_u := \sum_{v_1 + \dots + v_K = u,\, v_i \in A_0} W_{v_1} \cdots W_{v_K} \le \Fq$.
+
+\begin{lemma}[Direct Affine Ratio-Subfield Descent for Arbitrary $B^* \subseteq R_m$]\label{lem:ratio-descent-direct}
+Let $B^* \subseteq R_m$ be any nonempty subset whose valuation set $T_0$ satisfies the hypotheses of Lemma~\ref{lem:kneser-mann-self} with $M^* = \max(A_0) < \delta_0 m$. Set $w^* := (4r_0 + 2)M^*$, $U := U^{(8r_0 + 1)}_{w^*} \le \Fq$, and let $E := \Fp(c_1 c_2^{-1} : c_1, c_2 \in U \setminus \{0\}) \subseteq \Fq$.
+\begin{enumerate}
+  \item[\emph{(a)}] If $E \subsetneq \Fq$ \textup{(}so $E = \FF_{p^e}$ for a proper divisor $e \mid f$\textup{)}, then there exists $\gamma \in \Fq^\times$ such that $W_a \subseteq \gamma^a \FF_{p^e}$ for all $a \in [0, \delta_0 m)$, and hence $B^* \in \calT_{1, e, \gamma}(\lceil \delta_0 m \rceil)$.
+  \item[\emph{(b)}] If $E = \Fq$ and $u_{\mathrm{field}} := (f - 1)w^* < m$, then setting $K_{\mathrm{field}} := (f - 1)(8r_0 + 1)$, there exist $f$ pure $K_{\mathrm{field}}$-fold products $g_1, \dots, g_f$ of elements from $\{1\} \cup (B^* - B^*)$, each of exact valuation $u_{\mathrm{field}}$, whose leading coefficients form an $\Fp$-basis of $\Fq$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:kneser-mann-self}, $[r_0 M^*, (r_0+1)M^*] \cap \ZZ \subseteq (2r_0) A_0$, so $[2r_0 M^*, (2r_0+2)M^*] \cap \ZZ \subseteq (4r_0) A_0$. Since $1 \in W_0$, $U^{(4r_0)}_u \subseteq U^{(4r_0+1)}_u$ and $U^{(2r_0)}_x \neq \{0\}$ for all $x \in [r_0 M^*, (r_0+1)M^*]$.
+
+For~(a), assume $E = \FF_{p^e} \subsetneq \Fq$ and write $\Gamma := \Fq^\times / \FF_{p^e}^\times$. For each $u \in [2r_0 M^*, (2r_0+2)M^*]$, we have $w^* - u \in [2r_0 M^*, (2r_0+2)M^*] \subseteq (4r_0) A_0$; picking any $z \in U^{(4r_0)}_{w^* - u} \setminus \{0\}$ gives $z \cdot U^{(4r_0+1)}_u \subseteq U$, so all nonzero elements of $U^{(4r_0+1)}_u$ project to a single coset $[\lambda_u] \in \Gamma$. Choosing $z_x \in U^{(2r_0)}_x \setminus \{0\}$ for each $x \in [r_0 M^*, (r_0+1)M^*]$, the inclusion $z_x z_y \in U^{(4r_0+1)}_{x+y}$ gives $[z_x][z_y] = [\lambda_{x+y}]$. Varying $y \mapsto y + 1$ and symmetrically $x \mapsto x + 1$ shows $[\lambda_{s+1}][\lambda_s]^{-1} = [\gamma]$ is constant across $s \in [2r_0 M^*, (2r_0+2)M^* - 1]$. For any $a \in A_0 \subseteq [0, M^*]$ and any $c \in W_a \setminus \{0\}$, multiplying $U^{(4r_0)}_{2r_0 M^*}$ by $c \in W_a$ vs.\ $1 \in W_0$ yields $[c][\lambda_{2r_0 M^*}] = [\lambda_{2r_0 M^* + a}] = [\gamma]^a [\lambda_{2r_0 M^*}]$, whence $[c] = [\gamma]^a$ and $W_a \subseteq \gamma^a \FF_{p^e}$ for all $a < \lceil \delta_0 m \rceil$. Since $W_a$ contains $\lc(x - y)$ for every $x, y \in B^*$ with $v_t(x - y) = a$, this gives $B^* \in \calT_{1, e, \gamma}(\lceil \delta_0 m \rceil)$.
+
+For~(b), assume $E = \Fq$ and $u_{\mathrm{field}} < m$. If $f = 1$, $u_{\mathrm{field}} = 0$ and $g_1 = 1$ suffices. If $f \ge 2$, fix $c_0 \in U \setminus \{0\}$ and set $V := c_0^{-1} U \le \Fq$; then $1 \in V$, $\dim_{\Fp}(V) \ge 2$ (else $E = \Fp \subsetneq \Fq$), and $\Fp(V) = \Fq$. Defining $V^1 := V$ and $V^{j+1} := \Span_{\Fp}(V^j \cdot V)$, we have $V^1 \subseteq V^2 \subseteq \dots \subseteq \Fq$; if $V^j = V^{j+1}$, then $V^j$ is a finite $\Fp$-subalgebra of $\Fq$ containing $V$, hence a subfield containing $\Fp(V) = \Fq$. Thus $\dim_{\Fp}(V^j)$ increases strictly until reaching $f$, giving $V^{f-1} = \Fq$ and $\Span_{\Fp}(U^{f-1}) = c_0^{f-1} V^{f-1} = \Fq$. Because $u_{\mathrm{field}} < m$ and $\Fq$ is an integral domain, multiplying leading coefficients of pure $K_{\mathrm{field}}$-fold products from $\{1\} \cup (B^* - B^*)$ of exact valuation $u_{\mathrm{field}}$ incurs no cancellation, yielding $f$ pure products $g_1, \dots, g_f$ whose leading coefficients form an $\Fp$-basis of $\Fq$.
+\end{proof}
+
+\subsection{Proofs of Theorem~\ref{thm:entropic-ring}(b) and Corollary~\ref{cor:entropic-expansion}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:entropic-ring}(b)]
+Recall from Table~\ref{tab:params} that $r_0 = \lfloor 4/\kappa \rfloor$, $r_1 = \lceil 3/\kappa \rceil$, $u_{\mathrm{fac}} = f(4r_0+2) + r_0 + r_1 \ge 2$, $r_{\mathrm{tot}} = 2r_0 + 2r_1 + (f-1)(8r_0+1)$, $\delta_0 = \min(\eta/8, 1/2)/u_{\mathrm{fac}} \le 1/4$, $C_{\mathrm{PFR}} = 6$ (for $p=2$) or $128 p^3$ (for all primes $p \ge 2$), $K_p = 2 + 2 C_{\mathrm{PFR}}$, and
+\[
+  c_{\mathrm{ent}} = \min\Bigl(\frac{\kappa \eta}{64 C_{\mathrm{PFR}}},\; \frac{\kappa \eta^2}{256 f r_{\mathrm{tot}} (2 + 2 C_{\mathrm{PFR}})}\Bigr).
+\]
+Let $X$ satisfy the hypotheses of Theorem~\ref{thm:entropic-ring}(b) with $\Delta := c_{\mathrm{ent}} f m \log p$.
+
+\smallskip
+\noindent\emph{Step 1 (Single symmetric PFR call and Markov half-mass multiplier extraction).}
+By hypothesis, $d[X; -X] = H(X + X') - H(X) \le \Delta$. In characteristic~$2$, $-X = X$ so $d[X; X] = d[X; -X] \le \Delta$; for general primes $p \ge 2$, the entropic Ruzsa triangle inequality gives $d[X; X] \le 2\, d[X; -X] \le 2\Delta$. Applying the bounded-torsion entropic PFR theorem~\cite{GGMT25,GGMT26,Lia24,PFRLean} to the finite $\Fp$-vector space $(R_m, +) \cong \Fp^{fm}$ produces a single $\Fp$-subspace $H \le R_m$ and $U_H \sim \Unif(H)$ satisfying
+\[
+  d[X; U_H] \le C_{\mathrm{PFR}} \Delta = C_{\mathrm{PFR}} c_{\mathrm{ent}}\, f m \log p.
+\]
+Consequently, since $\frac{1}{2}|\log|H| - H(X)| \le d[X; U_H]$ and $2 C_{\mathrm{PFR}} c_{\mathrm{ent}} \le \frac{\kappa \eta}{32} \le \frac{\eta}{2}$,
+\[
+  \log |H| \le H(X) + 2\, d[X; U_H] \le \bigl(1 - \eta + 2 C_{\mathrm{PFR}} c_{\mathrm{ent}}\bigr) f m \log p \le \bigl(1 - \tfrac{\eta}{2}\bigr) f m \log p,
+\]
+so $\dim_{\Fp}(H) \le (1 - \frac{\eta}{2}) f m$. Moreover, the max-ball Frostman hypothesis implies $H(\pi_\ell(X)) = -\sum_a \mathbb{P}(\pi_\ell(X) = a)\log \mathbb{P}(\pi_\ell(X) = a) \ge (\kappa \ell - \varepsilon m) f \log p$ for all $1 \le \ell \le m$; combining this with Lemma~\ref{lem:hom-contraction}(c) yields
+\begin{equation}\label{eq:proj-H-lower}
+  \dim_{\Fp}(\pi_\ell(H)) \ge \kappa \ell f - \varepsilon_H f m \qquad \forall 1 \le \ell \le m,
+\end{equation}
+where $\varepsilon_H := \varepsilon + 2 C_{\mathrm{PFR}} c_{\mathrm{ent}} \le \frac{\kappa^2\delta_0}{20} + \frac{\kappa\eta}{32} \le \frac{\kappa\eta}{320} + \frac{\kappa\eta}{32} < \frac{\kappa\eta}{16}$ (using~\eqref{eq:eps-slack} and $\delta_0 \le \eta / 16$).
+
+Next, for i.i.d.\ $X, Y, Z \sim \mathrm{Law}(X)$, conditioning on $Y$ gives
+\[
+  \mathbb{E}_{b \sim X}\bigl[H(X + b Z) - H(X)\bigr] = H(X + Y Z \mid Y) - H(X) \le H(X + Y Z) - H(X) \le \Delta.
+\]
+Because $X$ and $Z$ are independent, $H(X + b Z) - H(X) \ge 0$ for every $b \in R_m$. By Markov's inequality, the good multiplier set
+\[
+  B^* := \bigl\{b \in \supp(X) : H(X + b Z) - H(X) \le 2\Delta\bigr\} \subseteq R_m
+\]
+satisfies $\mathbb{P}(X \in B^*) \ge 1/2$. Applying Lemma~\ref{lem:five-line-stab} to every $b \in B^*$ yields
+\[
+  \Phi_H(b) \le \Bigl\lfloor \frac{2\Delta + 2\, d[X; U_H]}{\log p} \Bigr\rfloor \le \lfloor K_p c_{\mathrm{ent}} f m \rfloor =: k_0.
+\]
+By the elementary subadditivity and product submodularity of $\Phi_H$ (valid for arbitrary elements, including zero-divisors: $\Phi_H(w_1 - w_2) \le \Phi_H(w_1) + \Phi_H(w_2)$ and $\Phi_H(w_1 w_2) \le \Phi_H(w_1) + \Phi_H(w_2)$, cf.~\cite{CharpSP26}), every $w \in B^* - B^*$ satisfies $\Phi_H(w) \le 2 k_0$, while $\Phi_H(1) = 0$.
+
+\smallskip
+\noindent\emph{Step 2 (Tree branching on $B^*$, Kneser--Mann, and direct ratio-subfield descent).}
+Since $\mathbb{P}(X \in B^*) \ge 1/2$ and every $t^k$-coset carries probability at most $q^{-\kappa k + \varepsilon m}$, we have $|\pi_k(B^*)| \ge \frac{1}{2} q^{\kappa k - \varepsilon m} \ge q^{\kappa k - \varepsilon_B m}$ for all $1 \le k \le m$, where $\varepsilon_B := \varepsilon + 1/m$. By~\eqref{eq:eps-slack}, $\varepsilon_B m + 1 = \varepsilon m + 2 \le \frac{\kappa^2 \delta_0}{20} m$. Defining $W_v$ and $T_0$ via~\eqref{eq:Wv-direct} for $B^*$, standard inductive tree branching gives $|\pi_k(B^*)| \le q^{|T_0 \cap [0, k)|}$, whence
+\[
+  |T_0 \cap [0, k)| \ge \kappa k - \varepsilon_B m \qquad \forall 1 \le k \le m.
+\]
+
+Assume for contradiction that $B^* \notin \calT_{d, e, \gamma}(\lceil \delta_0 m \rceil)$ for every admissible triple $(d, e, \gamma)$ with $df/e \ge 2$. First, $d := \gcd(T_0 \cap [0, \lceil \delta_0 m \rceil)) = 1$ (otherwise $d \ge 2$ forces $B^* \in \calT_{d, f, 1}(\lceil \delta_0 m \rceil)$). Thus Lemma~\ref{lem:kneser-mann-self} applies to $T_0$, giving $[(r_0 + r_1)M^*, m) \cap \ZZ \subseteq (2r_0 + 2r_1) T_0$. Second, Lemma~\ref{lem:ratio-descent-direct} forces $E = \Fq$ (otherwise $B^* \in \calT_{1, e, \gamma}(\lceil \delta_0 m \rceil)$) and yields $f$ pure $K_{\mathrm{field}}$-fold products $g_1, \dots, g_f$ from $\{1\} \cup (B^* - B^*)$ of exact valuation $u_{\mathrm{field}} = (f-1)(4r_0 + 2)M^*$ whose leading coefficients form an $\Fp$-basis of $\Fq$. Set $u_{\min} := u_{\mathrm{field}} + (r_0 + r_1) M^* \le u_{\mathrm{fac}} M^* < u_{\mathrm{fac}} \delta_0 m \le \frac{\eta}{8} m$. For every integer $u' \in [u_{\min}, m)$, we have $u := u' - u_{\mathrm{field}} \in [(r_0 + r_1)M^*, m) \subseteq (2r_0 + 2r_1) T_0$; multiplying a pure $(2r_0 + 2r_1)$-fold product $h_u$ of exact valuation $u$ by $g_1, \dots, g_f$ produces $f$ pure $r_{\mathrm{tot}}$-fold products $g_{u', 1}, \dots, g_{u', f}$ from $\{1\} \cup (B^* - B^*)$, all of exact valuation $u'$, whose leading coefficients form an $\Fp$-basis of $\Fq$ and satisfy
+\begin{equation}\label{eq:phi-rtot}
+  \Phi_H(g_{u', i}) \le 2 r_{\mathrm{tot}} k_0 \le 2 r_{\mathrm{tot}} K_p c_{\mathrm{ent}} f m \qquad \forall u' \in [u_{\min}, m),\; 1 \le i \le f.
+\end{equation}
+
+\smallskip
+\noindent\emph{Step 3 (Graded-slice counting contradiction and automatic $e/(df) \ge \kappa/2$ bound).}
+For $0 \le s < m$, let $V_s(H) := \{\lc(x) : x \in H \cap t^s R_m,\, v_t(x) = s\} \cup \{0\} \le \Fq$ and $d_s := \dim_{\Fp} V_s(H) \in [0, f]$. Exact filtration telescoping gives $\sum_{s=0}^{m-1} d_s = \dim_{\Fp}(H)$ and $\sum_{s=0}^{\ell-1} d_s = \dim_{\Fp}(\pi_\ell(H))$. For any $g$ of exact valuation $u'$ with $\alpha = \lc(g) \in \Fq^\times$, $V_{s+u'}(H) + \alpha V_s(H) \subseteq V_{s+u'}(H + gH)$, so $\sum_{s=0}^{m-1-u'}(\dim_{\Fp}(V_{s+u'}(H) + \alpha V_s(H)) - d_{s+u'}) \le \Phi_H(g)$. Summing over $i = 1, \dots, f$ and $u' \in [u_{\min}, m)$, setting $t := s + u'$, and noting that whenever $d_s \ge 1$ the $\Fp$-basis $\{\lc(g_{u', i})\}_{i=1}^f$ maps a nonzero $v \in V_s(H)$ onto a spanning set of $\Fq$ (forcing $\sum_{i=1}^f (\dim_{\Fp}(V_t(H) + \lc(g_{u',i})V_s(H)) - d_t) \ge f - d_t$), we obtain from~\eqref{eq:phi-rtot}:
+\[
+  \sum_{t = \lceil \eta m / 4 \rceil}^{m-1} (f - d_t)\, \bigl|\{s \in [0, t - u_{\min}] : d_s \ge 1\}\bigr|
+  \;\le\; f m \cdot (2 r_{\mathrm{tot}} k_0) \;\le\; 2 f^2 r_{\mathrm{tot}} K_p c_{\mathrm{ent}} m^2.
+\]
+On the left-hand side:
+\begin{itemize}
+  \item Since $\sum_{t=0}^{m-1}(f - d_t) = fm - \dim_{\Fp}(H) \ge \frac{\eta}{2} fm$ and $\sum_{t < \lceil \eta m / 4 \rceil}(f - d_t) \le \lceil \eta m / 4 \rceil f$ (with $\frac{\eta}{4} m \ge 4$ by~\eqref{eq:eps-slack}), we have $\sum_{t = \lceil \eta m/4 \rceil}^{m-1}(f - d_t) \ge \frac{\eta}{4} fm$ (or identically using $\lfloor \eta m / 4 \rfloor$, where $\sum_{t < \lfloor \eta m/4 \rfloor}(f - d_t) \le \frac{\eta}{4} fm$ directly and $t - u_{\min} + 1 \ge \lfloor \eta m/4 \rfloor - u_{\min} + 1 > \frac{\eta}{8} m$).
+  \item For every $t \ge \lfloor \eta m/4 \rfloor$, $\ell := t - u_{\min} + 1 \ge \frac{\eta}{8} m$. By~\eqref{eq:proj-H-lower} with $\varepsilon_H \le \frac{\kappa\eta}{16}$,
+  \[
+    \bigl|\{s \in [0, \ell) : d_s \ge 1\}\bigr| \ge \frac{1}{f}\sum_{s=0}^{\ell-1} d_s \ge \kappa \ell - \frac{\kappa\eta}{16} m \ge \frac{\kappa\eta}{16} m.
+  \]
+\end{itemize}
+Multiplying yields $\frac{\kappa \eta^2}{64} f m^2 \le 2 f^2 r_{\mathrm{tot}} K_p c_{\mathrm{ent}} m^2$, contradicting $c_{\mathrm{ent}} \le \frac{\kappa\eta^2}{256 f r_{\mathrm{tot}} K_p} < \frac{\kappa\eta^2}{128 f r_{\mathrm{tot}} K_p}$. Hence $B^* \in \calT_{d, e, \gamma}(\lceil \delta_0 m \rceil)$ for some $(d, e, \gamma)$ with $d \ge 1$ and $df/e \ge 2$.
+
+Finally, for $L := \lceil \delta_0 m \rceil$, tree branching on $B^* \in \calT_{d, e, \gamma}(L)$ gives $|\pi_L(B^*)| \le p^{e \lceil L/d \rceil} \le q^{\frac{e}{df} L + 1}$, while $|\pi_L(B^*)| \ge \frac{1}{2} q^{\kappa L - \varepsilon m} \ge q^{\kappa L - (\varepsilon m + 1)}$. Comparing exponents gives
+\[
+  \frac{e}{df} L \ge \kappa L - (\varepsilon m + 2) \ge \kappa L - \frac{\kappa^2 \delta_0}{20} m \ge \frac{\kappa}{2} L
+\]
+by~\eqref{eq:eps-slack}, whence $\frac{e}{df} \ge \frac{\kappa}{2}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:entropic-expansion}]
+For~(a), suppose for contradiction that
+\[
+  \max\Bigl(H(X + X') - H(X),\; H(X + Y Z) - H(X),\; \max_{g \in F_0}\bigl(H(X + g X') - H(X)\bigr)\Bigr) \le \Delta := c_{\mathrm{ent}}\, f m \log p,
+\]
+where $C_{\mathrm{PFR}} = 128 p^3$ (or $C_{\mathrm{PFR}} = 6$ when $p = 2$). Run Step~1 of the proof of Theorem~\ref{thm:entropic-ring}(b) to obtain the single $\Fp$-subspace $H \le R_m$ and half-mass set $B^* \subseteq \supp(X)$ with $\Phi_H(b) \le k_0$ for all $b \in B^*$. Applying Lemma~\ref{lem:five-line-stab} to each $g \in F_0 = \{r_1, \dots, r_f, r_*\}$ with this \emph{same} subspace $H$ yields $\Phi_H(g) \le k_0$ for every $g \in F_0$ (while $\Phi_H(0) = 0 \le k_0$). Define the enlarged finite set
+\[
+  B_{\mathrm{ext}} := B^* \cup \{0, r_*, r_1, \dots, r_f\} \subseteq R_m.
+\]
+Then $\Phi_H(b) \le k_0$ for all $b \in B_{\mathrm{ext}}$ and $|\pi_k(B_{\mathrm{ext}})| \ge |\pi_k(B^*)| \ge \frac{1}{2} q^{\kappa k - \varepsilon m}$ for all $1 \le k \le m$. Applying Steps~2--3 of the proof of Theorem~\ref{thm:entropic-ring}(b) directly to $(H, B_{\mathrm{ext}})$ produces an admissible triple $(d, e, \gamma)$ with $d \ge 1$, $df/e \ge 2$, and $B_{\mathrm{ext}} \in \calT_{d, e, \gamma}(L_0)$ ($L_0 = \lceil \delta_0 m \rceil > N + 1$). Because $0, r_*, r_1, \dots, r_f \in B_{\mathrm{ext}}$:
+\begin{itemize}
+  \item $v_t(r_* - 0) = N + 1 < L_0$ forces $d \mid (N + 1)$;
+  \item $v_t(r_i - 0) = N < L_0$ forces $d \mid N$ and $\gamma^{-(N/d)} \lc(r_i) \in \FF_{p^e}$ for every $1 \le i \le f$.
+\end{itemize}
+From $d \mid (N + 1)$ and $d \mid N$ we obtain $d = 1$. Consequently $e < f$ (as $df/e \ge 2$), yet the $f$ elements $\gamma^{-N} \lc(r_1), \dots, \gamma^{-N} \lc(r_f)$ lie in $\FF_{p^e}$ and form an $\Fp$-basis of $\Fq$, forcing $\FF_{p^e} = \Fq$, a contradiction.
+
+For~(b), let $X \sim \Unif(\rho_m(C_D))$ where $D \subseteq \Fq$ ($2 \le |D| < q$) is not contained in any proper affine subfield line $a + u \FF_{p^e}$ ($e \mid f, e < f, u \in \Fq^\times$). Then $X$ satisfies the max-ball Frostman bound with $\kappa := \log_q |D| \in (0, 1)$ and $\varepsilon = 0$, and $H(X) = (1 - \eta) f m \log p$ with $\eta := 1 - \kappa > 0$; moreover $2 \le \frac{\kappa^2\delta_0}{20} m$ supplies~\eqref{eq:eps-slack} at $\varepsilon = 0$. Fix any admissible $(d, e, \gamma)$ with $df/e \ge 2$, any $B \in \calT_{d, e, \gamma}(L)$ ($L := \lceil \delta_0 m \rceil \ge \max(4, |D| + 1)$), and set $S_B := \pi_L(B \cap \rho_m(C_D))$:
+\begin{itemize}
+  \item If $d \ge 2$, at each level $v < L$ with $d \nmid v$, any two elements of $S_B$ sharing prefix $< v$ must agree at coordinate $v$ (branching factor $\le 1$), while at $d \mid v$ the branching factor is at most $|D|$. Hence $|S_B| \le |D|^{\lceil L/d \rceil} \le |D|^{L - 2}$ (since $L \ge 4$ and $d \ge 2$ imply $\lceil L/d \rceil \le L - 2$), giving $\mathbb{P}(X \in B) \le |S_B| / |D|^L \le |D|^{-2} \le 1/4 < 1/2$.
+  \item If $d = 1$ and $e < f$, at every level $v < L$, any two elements of $S_B$ sharing prefix $< v$ have level-$v$ digits differing by an element of $\gamma^v \FF_{p^e}$, so all level-$v$ continuations lie in a single coset $D \cap (a + \gamma^v \FF_{p^e})$ of size at most $|D| - 1$. Hence $|S_B| \le (|D| - 1)^L$, and the elementary Bernoulli bound $(1 - \beta)^L (1 + L \beta) \le 1$ (with $\beta = |D|^{-1}$ and $L \ge |D| + 1$) yields
+  \[
+    \mathbb{P}(X \in B) \le \frac{|S_B|}{|D|^L} \le \Bigl(1 - \frac{1}{|D|}\Bigr)^L \le \frac{1}{1 + L/|D|} < \frac{1}{2}.
+  \]
+\end{itemize}
+Thus no $B \in \calT_{d, e, \gamma}(\lceil \delta_0 m \rceil)$ can carry mass $\ge 1/2$, so Theorem~\ref{thm:entropic-ring}(b) (in its all-primes or characteristic-$2$ form) forces $\max(H(X + X') - H(X),\, H(X + Y Z) - H(X)) > c_{\mathrm{ent}} f m \log p$.
+\end{proof}
+
+\begin{remark}[Sharpness of uniformity and non-uniform extension]\label{rem:cantor-sharpness}
+The proof of Corollary~\ref{cor:entropic-expansion}(b) extends immediately to any non-uniform law $X$ supported on $\rho_m(C_D)$ whose max-ball Frostman exponent $\kappa$ strictly exceeds
+\[
+  \max\Bigl(\tfrac{1}{2}\log_q|D|,\; \max_{e \mid f,\, e < f}\max_{a \in \Fq,\, u \in \Fq^\times}\log_q\bigl|D \cap (a + u\FF_{p^e})\bigr|\Bigr),
+\]
+because any $B \in \calT_{d,e,\gamma}(L)$ then carries mass at most $|S_B| q^{-\kappa L + \varepsilon m} \to 0$. Conversely, uniformity (or this strict Frostman threshold) is sharp: the $0.6/0.4$ mixture $0.6\,\Unif(\rho_m(C_{\{0,1\}}) \cap \FF_5[[t^2]]/(t^m)) + 0.4\,\Unif(\rho_m(C_{\{0,1\}}))$ in $\FF_5[t]/(t^m)$ satisfies max-ball Frostman at $\kappa = \frac{1}{2}\log_5 2$ while placing mass $0.6 + 0.4 \cdot 2^{-\lfloor m/2 \rfloor} > 1/2$ inside $\calT_{2,1,1}(m)$ (verified numerically in Control~\texttt{C7}).
+\end{remark}
+
+\section{Verification Boundaries and Deterministic Dual-Litmus Controls}\label{sec:verification}
+
+To keep the boundary between machine-checked and classical paper arguments transparent, we separate our verification architecture into two layers: a Lean~4.36.0 formalization (\texttt{CharpEVSubrings}) covering the complete finite-ring, combinatorial, and entropic engines (Tier~1), and paper-verified analytic, measure-theoretic, and Galois-theoretic passages (Tier~2), complemented by a zero-seed deterministic numerical suite executing eight dual-litmus controls (\texttt{C1}--\texttt{C8}).
+
+\subsection{Tier~1 / Tier~2 Honest Verification Boundary}\label{subsec:tier-boundary}
+
+The Lean~4.36.0 library \texttt{CharpEVSubrings} ($6{,}088$ lines across six files: \texttt{ObstructionAtlas.lean} [$1{,}478$ lines], \texttt{FrobeniusCoinConductor.lean} [$601$ lines], \texttt{EntropicStabilizerCore.lean} [$1{,}024$ lines], \texttt{EntropicRingClassification.lean} [$2{,}237$ lines], \texttt{Theorem1Cores.lean} [$670$ lines], and umbrella audit file \texttt{CharpEVSubrings.lean} [$78$ lines]) builds on \texttt{mathlib4}, the bounded-torsion Polynomial Freiman--Ruzsa library \texttt{teorth/pfr}~\cite{PFRLean}, and the finite-ring infrastructure of \texttt{CharpSumProduct}~\cite{CharpSP26}. Every module enforces \texttt{module} encapsulation with \texttt{autoImplicit = false} and \texttt{relaxedAutoImplicit = false}, contains zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, custom \texttt{axiom}, \texttt{unsafe}, \texttt{partial}, \texttt{opaque}, or \texttt{extern}, and is audited via \texttt{\#print axioms} across all $53$ flagship exported theorems to depend exclusively on the three standard foundational axioms \texttt{\{propext, Classical.choice, Quot.sound\}}.
+
+We emphasize the exact scope boundary candidly. Theorem~\ref{thm:analytic-classification} itself (the continuous analytic, measure-theoretic, and Galois-valuation classification in $K = \Fq((t))$) is Tier~2 paper-verified, including Davies's Frostman lemma~\cite{Dav52}, continuous ultrametric Marstrand projection via monotone convergence (Lemma~\ref{lem:marstrand-steinhaus}), ultrametric Steinhaus interior, Galois closure and Weak Approximation in F.~K.~Schmidt valuation rigidity (Lemma~\ref{lem:fk-schmidt}), the self-contained closed-subring classification (Lemma~\ref{lem:closed-subring-open-in-frac}), universal measurability (Remark~\ref{rem:univ-meas}), Lusin--Sierpi\'nski/Pettis (Remark~\ref{rem:edgar-miller-pettis}), and the $\dimH = 0$ dense subring construction (Proposition~\ref{prop:dim0-dense}); the companion file \texttt{Theorem1Cores.lean} formalizes five auxiliary finite-scale and algebraic lemmas supporting Section~\ref{sec:analytic} (discrete Marstrand $1$-energy counting identity, quadratic Hensel $\ell$-th root existence in $1 + t R_m$, Edgar--Miller elimination without $1 \in R$, and purely inseparable $p^r$-th power closure). Likewise, the Chabauty compactness limit in Proposition~\ref{prop:frobenius-coin}(c) and the non-uniform Cantor sharpness extension Remark~\ref{rem:cantor-sharpness} are Tier~2 paper-verified. In Proposition~\ref{prop:obstruction-atlas}, all finite-ring algebraic constructions (both unital and non-unital ideal flags), cardinalities, all-scale $(1/2)$-Frostman bounds, stabilizer collapses, non-monomial even-valuation structure (including $t^2 \notin \FF_2[[t^2+t^3]]/(t^m)$ for $m \ge 4$), and the shifted-subring direct-sum core ($A_m + A_m = A_m$, $A_m \cdot A_m \subseteq E_m$, $A_m \cap E_m = \{0\}$, and direct-sum injectivity) are Tier~1 machine-verified in \texttt{ObstructionAtlas.lean}, while the $m \to \infty$ density-in-$[0,1]$ limit, the $\FF_2[[t^2+t^3]] \cap \FF_2[[t^2]]$ intersection formula ($\dim = 1/4$), and the probabilistic conditioning lower bound $H(YZ) \ge (1 - q^{-1}) d_m \log q$ are Tier~2 paper-verified (and confirmed by \texttt{C3}, \texttt{C5}). By contrast, all of Proposition~\ref{prop:frobenius-coin}(a)--(b) and the finite-scale top-scale dichotomy of~(c), and the complete BSG-free entropic approximate-stabilizer engine, entropic approximate-subring classification, generator-escaped expansion, and uniform Cantor expansion (Theorem~\ref{thm:entropic-ring}(a)--(b) and Corollary~\ref{cor:entropic-expansion}(a)--(b), in both the all-primes $C_{\mathrm{PFR}} = 128 p^3$ and characteristic-$2$ $C_{\mathrm{PFR}} = 6$ versions) are 100\% end-to-end Tier~1 machine-verified in Lean~4.36.0.
+
+To make semantic fidelity directly auditable without opening upstream packages, we record the exact Lean~4 definitions of the load-bearing twisted-tree predicates (imported from \texttt{CharpSumProduct.SubHalfConcrete} and \texttt{CharpSumProduct.SubHalfTreeBridge}) and the doubling threshold \texttt{entropicC} in \texttt{EntropicRingClassification.lean}:
+\begin{itemize}
+\item \texttt{isTwistedValuationTree d E gamma L S} holds if and only if for all $x, y \in S$ and every $v \in \operatorname{Fin} m$ with $v < L$, whenever $(x - y)_j = 0$ for all $j < v$ and $(x - y)_v \neq 0$, we have $d \mid v$ and $\gamma^{-(v/d)}(x - y)_v \in E$;
+\item \texttt{isAdmissibleTreeParam d E} is defined as $2 \le d \;\vee\; (d = 1 \wedge E \neq \top)$, proved equivalent to $1 \le d \wedge 2 [E : \Fp] \le d [\Fq : \Fp]$;
+\item \texttt{entropicC f C\_pfr eta kappa} is defined literally as $\min(\kappa\eta/(64 C_{\mathrm{PFR}}),\, \kappa\eta^2/(256 f r_{\mathrm{tot}}(2 + 2 C_{\mathrm{PFR}})))$.
+\end{itemize}
+Moreover, Corollary~\ref{cor:entropic-expansion}(a)--(b) eliminates \texttt{isTwistedValuationTree} completely from its final pure-entropy statements, confirming anti-vacuity directly in the Lean kernel. Table~\ref{tab:verification} assigns every sub-item explicitly.
+
+\begin{table}[htbp]
+\centering
+\caption{Honest Verification Boundary assigning every result and sub-item to Tier~1 (Lean~4.36.0 machine-verified in \texttt{CharpEVSubrings}) versus Tier~2 (paper-verified analytic/classical arguments).}
+\label{tab:verification}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.11\textwidth}p{0.60\textwidth}@{}}
+\hline
+\textbf{Paper Result} & \textbf{Tier} & \textbf{Exact Scope, Lean Module, and Exported Identifiers} \\
+\hline
+Sec.~\ref{sec:analytic} auxiliary finite-scale \& algebraic lemmas & Tier~1 &
+Auxiliary lemmas in \texttt{Theorem1Cores.lean} (not full Thm.~\ref{thm:analytic-classification}):
+\texttt{discrete\_marstrand\_energy\_identity},
+\texttt{hensel\_lth\_root\_newton\_step},
+\texttt{hensel\_lth\_root\_exists\_truncPoly},
+\texttt{minimal\_k\_subring\_surj\_reduction},
+\texttt{purely\_inseparable\_pow\_mem}. \\
+\hline
+Thm.~\ref{thm:analytic-classification}, Lems.~\ref{lem:marstrand-steinhaus}--\ref{lem:closed-subring-open-in-frac}, Rems.~\ref{rem:univ-meas}--\ref{rem:edgar-miller-pettis}, Prop.~\ref{prop:dim0-dense} & Tier~2 &
+Paper-verified continuous analytic, measure-theoretic, and Galois proof of Thm.~\ref{thm:analytic-classification}: Davies's Frostman lemma~\cite{Dav52}, continuous ultrametric Marstrand MCT (Lem.~\ref{lem:marstrand-steinhaus}), ultrametric Steinhaus interior, Galois closure and Weak Approximation in F.~K.~Schmidt valuation rigidity~\cite{Sch33} (Lem.~\ref{lem:fk-schmidt}), self-contained closed-subring classification (Lem.~\ref{lem:closed-subring-open-in-frac}), Lusin--Sierpi\'nski/Pettis~\cite{Kec95} (Rem.~\ref{rem:edgar-miller-pettis}), and $\dimH = 0$ dense subrings (Prop.~\ref{prop:dim0-dense}). \\
+\hline
+Prop.~\ref{prop:obstruction-atlas}(a)--(c) and algebraic cores of~(d) & Tier~1 &
+End-to-end in \texttt{ObstructionAtlas.lean}:
+\texttt{idealFlagSubring\_isSubring} (unital $n_1=0$),
+\texttt{idealFlagAddSubgroup\_closed\_sub\_mul} (non-unital $n_j \ge 0$),
+\texttt{twoStepFlagSubring\_card},
+\texttt{twoStepFlagSubring\_allScale\_half\_frostman},
+\texttt{nonIdealFlag\_not\_closed\_mul},
+\texttt{squareZeroSubring\_isSubring},
+\texttt{nilpotent\_subring\_non\_doubling\_card},
+\texttt{stabilizer\_collapse\_m3\_prime},
+\texttt{stabilizer\_collapse\_m3\_ext},
+\texttt{stabilizer\_collapse\_even},
+\texttt{stabilizer\_collapse\_odd},
+\texttt{approx\_stabilizer\_le\_one\_on\_subring},
+\texttt{nonmonomial\_f2\_subring\_card\_and\_even\_val} (incl.\ $t^2 \notin S$),
+\texttt{shifted\_subring\_add\_zero\_doubling\_and\_mul\_disjoint}. \\
+\hline
+Prop.~\ref{prop:obstruction-atlas} asymptotic / entropy bounds & Tier~2 &
+Paper-verified (plus \texttt{C3}, \texttt{C5}): $m \to \infty$ dense realization of $[0,1]$ by $S_m(d,\theta)$; intersection $\dim_{\FF_2}(S_m^{\mathrm{nm}} \cap \FF_2[[t^2]]/(t^m)) = \lceil m/4 \rceil + \mathbf{1}_{m \equiv 3 \bmod 4}$; probabilistic lower bound $H(YZ) \ge (1 - q^{-1}) d_m \log q$ on $t\Fq[[t^2]]/(t^m)$. \\
+\hline
+Prop.~\ref{prop:frobenius-coin}(a)--(b) and finite-scale~(c) & Tier~1 (100\%) &
+End-to-end in \texttt{FrobeniusCoinConductor.lean}:
+\texttt{frobenius\_residue\_lift\_mem\_subring},
+\texttt{brauer\_frobenius\_semigroup\_cover},
+\texttt{brauer\_bound\_le\_L\_mul\_pred},
+\texttt{subring\_ideal\_conductor\_of\_residue\_surj},
+\texttt{subring\_generalized\_conductor\_no\_residue\_surj},
+\texttt{exact\_subring\_top\_scale\_dichotomy},
+\texttt{sharpness\_two\_gen\_conductor\_bound}. \\
+\hline
+Prop.~\ref{prop:frobenius-coin}(c) (sharpness count \& Chabauty limit) & Tier~2 &
+Paper-verified (plus \texttt{C4}): exact missed-exponent count $a(a-1)/2$ for $\Fq[[t^a,t^{a+1}]]/(t^m)$ and Chabauty compactness extraction of a non-open limit subring $S_\infty \subseteq \OK$. \\
+\hline
+Thm.~\ref{thm:entropic-ring}(a) and Lems.~\ref{lem:hom-contraction}--\ref{lem:five-line-stab} & Tier~1 (100\%) &
+End-to-end in \texttt{EntropicStabilizerCore.lean}:
+\texttt{hom\_add\_entropy\_diff\_le},
+\texttt{hom\_rdist\_le},
+\texttt{proj\_subgroup\_log\_card\_ge},
+\texttt{entropic\_approx\_stabilizer\_bound},
+\texttt{entropic\_approx\_stabilizer\_finrank\_bound},
+\texttt{markov\_half\_mass\_good\_multipliers},
+\texttt{frostman\_entropy\_lower\_bound},
+\texttt{frostman\_half\_mass\_proj\_card\_lower},
+\texttt{truncPoly\_entropic\_pfr\_all\_primes},
+\texttt{truncPoly\_entropic\_pfr\_char2}. \\
+\hline
+Thm.~\ref{thm:entropic-ring}(b), Cor.~\ref{cor:entropic-expansion}(a)--(b), and Lems.~\ref{lem:kneser-mann-self}--\ref{lem:ratio-descent-direct} & Tier~1 (100\%) &
+End-to-end in \texttt{EntropicRingClassification.lean} (plus root audit \texttt{CharpEVSubrings.lean}):
+\texttt{direct\_affine\_pureProd\_dim\_bound\_of\_sub},
+\texttt{entropic\_ring\_step23\_core},
+\texttt{theorem1\_4b\_entropic\_approx\_subring\_classification} ($C_{\mathrm{PFR}} = 128p^3$),
+\texttt{theorem1\_4b\_entropic\_approx\_subring\_classification\_char2} ($C_{\mathrm{PFR}} = 6$),
+\texttt{theorem1\_4c\_generator\_escaped\_ring\_expansion} ($128p^3$) \& \texttt{\_char2} ($6$),
+\texttt{cantor\_uniform\_twisted\_tree\_mass\_lt\_half},
+\texttt{theorem1\_4c\_uniform\_cantor\_entropic\_expansion} ($128p^3$) \& \texttt{\_char2} ($6$). \\
+\hline
+Rem.~\ref{rem:cantor-sharpness} (non-uniform Cantor sharpness) & Tier~2 &
+Paper-verified (plus \texttt{C7}): high-Frostman non-uniform Cantor extension and $0.6/0.4$ mixture sharpness example in $\FF_5[t]/(t^m)$. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Deterministic Dual-Litmus Numerical Controls (\texttt{C1}--\texttt{C8})}\label{subsec:controls}
+
+To stress-test every obstruction, sharpness bound, and positive inequality independently of the Lean kernel, the standalone script \texttt{scripts/verify\_charp\_ev\_subrings.py} executes eight deterministic dual-litmus controls (\texttt{C1}--\texttt{C8}) using only the Python~3 standard library, zero random seeds, exact arithmetic in $R_m = \Fq[t]/(t^m)$, and exact Shannon entropy and Ruzsa distance computations. All eight controls pass deterministically in under two seconds (approximately $1.5$--$1.7\,$s). Table~\ref{tab:controls} records the verbatim verified outputs.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact outputs of the deterministic zero-seed dual-litmus suite \texttt{scripts/verify\_charp\_ev\_subrings.py} (\texttt{C1}--\texttt{C8}, Python~3 standard library only, 8/8 passing).}
+\label{tab:controls}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}p{0.10\textwidth}p{0.25\textwidth}p{0.61\textwidth}@{}}
+\hline
+\textbf{Control} & \textbf{Target Mechanism} & \textbf{Exact Deterministic Verified Output} \\
+\hline
+\texttt{C1} (Neg.) & Dead-End~1: $\Stab_\times(H_m)$ collapse vs.\ $\Phi_{H_m} \le 1$ (Prop.~\ref{prop:obstruction-atlas}) &
+Exact $|\Stab_\times(H_m)|$: $\FF_2[t]/(t^3)$ gives $8$; $\FF_4[t]/(t^3)$ gives $8 = pq$; $\FF_2[t]/(t^6)$ gives $2 = p$; $\FF_2[t]/(t^7)$ gives $4 = pq$; $\FF_3[t]/(t^5)$ gives $9 = pq$; $\FF_4[t]/(t^4)$ gives $2 = p$. Every case satisfies $\max_{x \in S_m} \Phi_{H_m}(x) \le 1$ ($0$ for $\FF_2[t]/(t^3)$, $1$ otherwise). \\
+\hline
+\texttt{C2} (Neg.) & Dead-End~2: nilpotent non-doubling \& square-zero subrings (Prop.~\ref{prop:obstruction-atlas}) &
+Nilpotent $S_m = \Fq + t^{\lfloor m/3 \rfloor} R_m$: $\FF_2[t]/(t^9)$ ($128 \to 256 = 2|S_m|$), $\FF_3[t]/(t^6)$ ($243 \to 729 = 3|S_m|$). Square-zero $\FF_2[t]/(t^{10})$ ($a=3$, $W = \Span(t^3,t^4)$): exact unital subring, $|S| = 128 = 2^7$, local density $2/3 \notin \{1/n\}$ on $[3,6)$. \\
+\hline
+\texttt{C3} (Neg.) & Multi-step ideal flag obstructions vs.\ non-ideal failure (Prop.~\ref{prop:obstruction-atlas}) &
+$2$-step flags: $\FF_2[t]/(t^8)$ ($\dim = 0.750$, $\min_k\text{Frostman} = 0.500$, $dH = 0$), $\FF_2[t]/(t^{10})$ ($\dim = 0.800$, $\min_k\text{Frostman} = 0.500$, $dH = 0$), $\FF_3[t]/(t^6)$ ($\dim = 0.833$, $\min_k\text{Frostman} = 0.500$, $dH = 0$). $3$-step ideal flags in $\FF_2[t]/(t^{10})$: monomial and non-monomial ($|S|=32$, subring = True) vs.\ non-ideal $\FF_2[[t^4]] + t\FF_2[[t^2]]$ (subring = False; $t \in S$, $t^2 \notin S$). \\
+\hline
+\texttt{C4} (Pos./Sharp) & Frobenius lift, Brauer--Frobenius coin, non-surjective patch, sharpness (Prop.~\ref{prop:frobenius-coin}) &
+Lift $(w+t+t^2)^{16} = w$ in $\FF_4[t]/(t^8)$. Brauer tuples $(2,3)$, $(3,5)$, $(4,7)$, $(6,10,15)$, $(6,15,20)$: exact $F = 1,7,17,29,49$, $B_r = 3,10,21,35,55 \le L(L-1)$. Ideal lift $t^3 R_{10} \subseteq \langle t^2+t^5, t^3+t^4 \rangle$ in $\FF_2[t]/(t^{10})$ ($|S|=2^9$). Non-surjective Chabauty patch $\langle t^2, w t^2, t^3 \rangle \subset \FF_4[t]/(t^{10})$: $S \bmod t = \FF_2 \subsetneq \FF_4$, yet $t^5 R_{10} \subseteq S$. Sharpness $\FF_2[[t^4,t^5]]/(t^{16})$: $\dim = 10/16$ ($\eta = 0.3750$), conductor $12 = a(a-1)$, $\sqrt{\eta m} = 2.449$ vs.\ $a=4$. \\
+\hline
+\texttt{C5} (Contrast) & Non-monomial $\FF_2[[t^2+t^3]]$ \& shifted-subring doubling trap (Prop.~\ref{prop:obstruction-atlas}) &
+$\FF_2[[t^2+t^3]]/(t^8)$: $|S_{\mathrm{nm}}| = 16$, all difference valuations even, intersection with $\FF_2[[t^2]]/(t^8)$ has size $4$ ($\dim = 1/4$). Shifted $X = \Unif(t\FF_2[[t^2]]/(t^8))$: $H(X) = 4.000$, $dH(X+X') = 0$, $dH(X \cdot X') = -1.273$, $H(X+YZ)-H(X) = 2.727 = H(YZ) \in [1.500, 3.000]$ (bits). \\
+\hline
+\texttt{C6} (Pos.) & 5-line entropic stabilizer \& Ruzsa contraction on all units + zero-divisors (Thm.~\ref{thm:entropic-ring}(a)) &
+Checked on perturbed non-uniform laws $X$: all $54$ units + $27$ zero-divisors of $\FF_3[t]/(t^4)$ ($d[X;U_H]=0.3024$, min slack $0.0070 \ge 0$, max contraction excess $0.00$); all $32$ units + $32$ zero-divisors of $\FF_2[t]/(t^6)$ ($d[X;U_H]=0.3021$, min slack $0.0075 \ge 0$, max contraction excess $0.00$). \\
+\hline
+\texttt{C7} (Dual) & Head-to-head entropic ring expansion, generator escape, Cantor uniformity (Thm.~\ref{thm:entropic-ring}(b), Cor.~\ref{cor:entropic-expansion}) &
+$\FF_5[[t^2]]/(t^4)$: $dH(X+YZ)=0$, $dH(X+tX')=+2.0000$ ($\log_5$). $C_{\{0,1\}} \subset \FF_5[t]/(t^4)$ ($\dim=0.431 < 1/2$): $dH(X+X')=+0.8614$, $dH(X+YZ)=+1.1014$. $\FF_2[[t^2+t^3]]/(t^8)$: $dH(X+YZ)=0$, $dH(X+tX')=+4.0000$ (bits). $\FF_2[[t]]/(t^4) \subset \FF_4[t]/(t^4)$: $dH(X+tX')=0$, $dH(X+wX')=+2.0000$ ($\log_4$). Cantor uniformity sharpness: mass on $\calT_{2,1,1}$ is $0.25 < 0.50$ (uniform) vs.\ $0.70 > 0.50$ ($0.6/0.4$ mixture). \\
+\hline
+\texttt{C8} (Pos.) & Hensel $\ell$-th root Newton doubling \& discrete Marstrand $1$-energy (Thm.~\ref{thm:analytic-classification}) &
+Hensel Newton residual valuations $v_t(y_k^\ell - x) = [1, 2, 4, 8, 16, 32]$ in $R_{32}$ for $(p,\ell) \in \{(2,3),(3,2),(5,2)\}$. Exact Marstrand $1$-energy identity on $K_0^2 \subset (\FF_2[t]/(t^3))^2$: $\mathrm{avg}_v E_3(v) = 2.0000000000$, exact discrete $1$-energy $= 2.0000000000$, $|\mathrm{diff}| = 0.00 \times 10^0$. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Concluding Remarks and Open Problems}\label{sec:open}
+
+We conclude by highlighting three natural problems left open by our classification and finite-scale entropic inverse theory.
+
+\begin{enumerate}
+\item \textbf{Multi-window approximate flag-subring classification in $R_m$.}
+Proposition~\ref{prop:obstruction-atlas} demonstrates that exact unital subrings of $R_m$ include both multi-step ideal flags $\sum_{j=1}^r I_j$ (whose overall density can exceed $1/2$ while maintaining uniform $(1/2)$-Frostman regularity across every scale) and square-zero extensions $\Fq + W + t^{2a} R_m$ with arbitrary rational densities on $[a,2a)$. Meanwhile, Theorem~\ref{thm:entropic-ring}(b) classifies approximate entropic subrings at a single non-trapping threshold via the twisted tree family $\calT_{d,e,\gamma}(L)$. Formulating and proving a multi-window inverse theorem in $R_m$ that decomposes an arbitrary low-entropic-doubling distribution $X$ of dimension $\kappa \in (1/2,1)$ into an approximate multi-step ideal flag---quantifying the exact transition scales between subfield layers---remains open.
+
+\item \textbf{Improving the odd-prime PFR constant $C_p = 64p^3$.}
+Every quantitative threshold in Theorem~\ref{thm:entropic-ring}(b) and Corollary~\ref{cor:entropic-expansion} is parameterized explicitly in the bounded-torsion entropic PFR constant $C_p$ imported from~\cite{GGMT26,PFRLean}. In characteristic~$2$, Liao's refinement~\cite{Lia24} yields the sharp constant $C_2 = 6$, whereas for odd primes $p \ge 3$ the currently formalized bound $C_p = 64p^3$ degrades cubically in $p$. Because our BSG-free stabilizer engine uses PFR strictly as a black-box Ruzsa distance bound $d[X; U_H] \le 2 C_p (H[X+X']-H[X])$, any polynomial improvement in odd-prime Marton's conjecture (for example reducing $C_p$ to $O(p)$ or $O(\log p)$) transfers automatically to Theorem~\ref{thm:entropic-ring} with no modification to the stabilizer or Kneser--Mann layers.
+
+\item \textbf{Non-commutative division algebras over $\Fq((t))$.}
+In characteristic zero, Bourgain's discretized sum-product framework and Borel subring rigidity have been extended to matrix algebras, real Lie groups, and finite-dimensional division algebras over local fields by He~\cite{He19}, He--de~Saxc\'e~\cite{HdS22}, and de~Saxc\'e~\cite{dS24}. Extending Theorem~\ref{thm:analytic-classification} and Theorem~\ref{thm:entropic-ring} to finite-dimensional central division algebras $D$ over $\Fq((t))$ introduces two genuinely positive-characteristic features absent over $\QQ_p$: inseparable maximal subfields inside $D$ fixed by Frobenius powers, and non-commutative valuation flags inside the maximal order $\mathcal{O}_D$. Determining the exact analytic subring spectrum and BSG-free entropic approximate-subring traps in $\mathcal{O}_D / (\pi_D^m)$ is an inviting next step.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Abe94}
+A.~G.~Abercrombie,
+\emph{Subgroups and subrings of profinite rings},
+Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{116} (1994), no.~2, 209--222.
+
+\bibitem{Ars24}
+B.~Arsovski,
+\emph{The $p$-adic Kakeya conjecture},
+J.\ Amer.\ Math.\ Soc.\ \textbf{37} (2024), no.~1, 69--80
+(\texttt{arXiv:2108.03750}).
+
+\bibitem{BP25}
+S.~Baier and S.~Paul,
+\emph{An uncountable subring of $\RR$ with Hausdorff dimension zero},
+preprint (2024/2025), \texttt{arXiv:2411.13519}.
+
+\bibitem{BS97}
+Y.~Barnea and A.~Shalev,
+\emph{Hausdorff dimension, pro-$p$ groups, and Kac--Moody algebras},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{349} (1997), no.~12, 5073--5091.
+
+\bibitem{BJ14}
+T.~F.~Bloom and T.~G.~F.~Jones,
+\emph{A sum-product theorem in function fields},
+Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2014}, no.~19, 5249--5263
+(\texttt{arXiv:1211.5493}).
+
+\bibitem{Bou03}
+J.~Bourgain,
+\emph{On the Erd\H{o}s--Volkmann and Katz--Tao ring conjectures},
+Geom.\ Funct.\ Anal.\ \textbf{13} (2003), no.~2, 334--365.
+
+\bibitem{Bou10}
+J.~Bourgain,
+\emph{The discretized sum-product and projection theorems},
+J.\ Anal.\ Math.\ \textbf{112} (2010), no.~1, 193--236.
+
+\bibitem{BKT04}
+J.~Bourgain, N.~Katz, and T.~Tao,
+\emph{A sum-product estimate in finite fields, and applications},
+Geom.\ Funct.\ Anal.\ \textbf{14} (2004), no.~1, 27--57.
+
+\bibitem{BGK06}
+J.~Bourgain, A.~A.~Glibichuk, and S.~V.~Konyagin,
+\emph{Estimates for the number of sums and products and for exponential sums in fields of prime order},
+J.\ London Math.\ Soc.\ (2) \textbf{73} (2006), no.~2, 380--398.
+
+\bibitem{Bra42}
+A.~Brauer,
+\emph{On a problem of partitions},
+Amer.\ J.\ Math.\ \textbf{64} (1942), no.~1, 299--312.
+
+\bibitem{Dav52}
+R.~O.~Davies,
+\emph{Subsets of finite measure in analytic sets},
+Indag.\ Math.\ \textbf{14} (1952), 488--489.
+
+\bibitem{EM03}
+G.~A.~Edgar and C.~Miller,
+\emph{Borel subrings of the reals},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{131} (2003), no.~4, 1121--1129.
+
+\bibitem{EV66}
+P.~Erd\H{o}s and B.~Volkmann,
+\emph{Additive Gruppen mit vorgegebener Hausdorffscher Dimension},
+J.\ Reine Angew.\ Math.\ \textbf{221} (1966), 203--208.
+
+\bibitem{Fal84}
+K.~J.~Falconer,
+\emph{Rings of fractional dimension},
+Mathematika \textbf{31} (1984), no.~1, 25--27.
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \textbf{201} (2025), no.~2, 515--549
+(\texttt{arXiv:2311.05762}).
+
+\bibitem{GGMT26}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{Marton's conjecture in abelian groups with bounded torsion},
+Ann.\ Fac.\ Sci.\ Toulouse Math.\ (6) \textbf{35} (2026), no.~1, 1--33
+(\texttt{arXiv:2404.02244}).
+
+\bibitem{GKZ21}
+L.~Guth, N.~H.~Katz, and J.~Zahl,
+\emph{On the discretized sum-product problem},
+Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2021}, no.~13, 9769--9785
+(\texttt{arXiv:1804.02475}).
+
+\bibitem{He19}
+W.~He,
+\emph{Discretized sum-product estimates in matrix algebras},
+J.\ Anal.\ Math.\ \textbf{139} (2019), no.~2, 637--676
+(\texttt{arXiv:1611.09639}).
+
+\bibitem{HdS22}
+W.~He and N.~de~Saxc\'e,
+\emph{Sum-product for real Lie groups},
+J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{24} (2022), no.~1, 219--268
+(\texttt{arXiv:1806.06375}).
+
+\bibitem{Kec95}
+A.~S.~Kechris,
+\emph{Classical Descriptive Set Theory},
+Graduate Texts in Mathematics, vol.~156,
+Springer-Verlag, New York, 1995.
+
+\bibitem{Kne55}
+M.~Kneser,
+\emph{Ein Satz \"uber abelsche Gruppen mit Anwendungen auf die Geometrie der Zahlen},
+Math.\ Z.\ \textbf{61} (1955), 429--434.
+
+\bibitem{Lia24}
+J.-J.~Liao,
+\emph{Improved exponent for Marton's conjecture in $\FF_2^n$},
+preprint (2024), \texttt{arXiv:2404.09639}.
+
+\bibitem{LSG22}
+B.~Longo and A.~Salehi~Golsefidy,
+\emph{Towards super-approximation in positive characteristic},
+J.\ Lond.\ Math.\ Soc.\ (2) \textbf{105} (2022), no.~2, 1200--1261
+(\texttt{arXiv:1908.07014}).
+
+\bibitem{Man42}
+H.~B.~Mann,
+\emph{A proof of the fundamental theorem on the density of sums of sets of positive integers},
+Ann.\ of Math.\ (2) \textbf{43} (1942), no.~3, 523--527.
+
+\bibitem{PFRLean}
+T.~Tao et al.,
+\emph{Formalization of the Polynomial Freiman--Ruzsa conjecture in Lean~4},
+GitHub repository \texttt{https://github.com/teorth/pfr}, commit \texttt{54dc86a9} (2023--2025).
+
+\bibitem{Sal22}
+A.~Salvatore,
+\emph{The Kakeya conjecture on local fields of positive characteristic},
+Mathematika \textbf{69} (2023), no.~1, 1--16
+(\texttt{arXiv:2202.11344}).
+
+\bibitem{dS24}
+N.~de~Saxc\'e,
+\emph{A presentation of the discretized sum-product in division algebras},
+HAL \texttt{hal-04730759} (2024); in \emph{Recent Developments in Fractals and Related Fields},
+Trends in Mathematics, Springer Nature Switzerland, 2025, pp.~347--372.
+
+\bibitem{Sch33}
+F.~K.~Schmidt,
+\emph{Mehrfach perfekte K\"orper},
+Math.\ Ann.\ \textbf{108} (1933), 1--25.
+
+\bibitem{She26}
+J.~Shen,
+\emph{$p$-adic sum-product, projections, and Furstenberg sets},
+preprint (2026), \texttt{arXiv:2607.12251}.
+
+\bibitem{Tao09}
+T.~Tao,
+\emph{The sum-product phenomenon in arbitrary rings},
+Contrib.\ Discrete Math.\ \textbf{4} (2009), no.~2, 59--82
+(\texttt{arXiv:0806.2497}).
+
+\bibitem{CharpSP26}
+FWB1997,
+\emph{Discretized sum-product beyond the Parseval threshold, positive-characteristic $L^2$-flattening, and nonlinear Fourier decay over $\Fq((t))$},
+companion preprint (\texttt{hexagon:2612.07258v1}; Zenodo DOI: \texttt{10.5281/zenodo.25606331}) and Lean~4.36.0 repository (2026),
+\texttt{https://github.com/FWB1997/charp-sumproduct-fourier}.
+
+\bibitem{CharpProj26}
+FWB1997,
+\emph{Discretized projections, obstruction geometry, and sub-half Furstenberg sets over positive-characteristic local fields},
+companion manuscript and Lean~4.36.0 repository (2026),
+\texttt{https://github.com/FWB1997/charp-projections-furstenberg}.
+
+\bibitem{CharpEnt26}
+FWB1997,
+\emph{Positive-characteristic exact overlaps for algebraic digit sets in rank~$1$, effective entropic PFR inverse theory, and non-homogeneous $L$-subspace saturation over $\Fq((t))$},
+companion manuscript and Lean~4.36.0 repository (2026),
+\texttt{https://github.com/FWB1997/charp-entropy-inverse-dimension}.
+
+\end{thebibliography}
+
+\end{document}
