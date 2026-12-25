@@ -6,10 +6,12 @@ public import Mathlib.Algebra.Field.Subfield.Basic
 public import Mathlib.Basic.Real.Basic
 
 /-!
-# Tier-1 Finite-Scale and Algebraic Cores for Theorem 1.1
+# Auxiliary Finite-Scale and Algebraic Lemmas Supporting Section 2
 
-This module formalizes the four Tier-1 algebraic and finite-scale cores underlying
-Theorem 1.1:
+This module formalizes four families of finite-scale and algebraic auxiliary lemmas
+supporting the continuous proof of Theorem 1.1 in Section 2 (note: the continuous
+measure-theoretic, analytic, and Galois-theoretic proof of Theorem 1.1 itself is Tier 2
+paper-verified):
 1. Purely inseparable power closure, Frobenius additivity, and the `p^r`-th power subfield
    (`charP_add_pow_prime_pow`, `powPrimePowSubfield`, `purely_inseparable_pow_mem`);
 2. Edgar-Miller Lemma 3.3 minimal-`k` algebraic reduction without `1 ∈ R`

@@ -15,10 +15,10 @@ Unconditional end-to-end Lean 4 formalization of:
    with `(finrank E) / (d * finrank F) ≥ κ / 2`.
 3. `theorem1_4b_entropic_approx_subring_classification` (all primes `p ≥ 2`, `C_p = 64 p^3`, `σ_p = 2`)
    and `theorem1_4b_entropic_approx_subring_classification_char2` (`p = 2`, `C_2 = 6`, `σ_2 = 1`).
-4. `theorem1_4c_generator_escaped_ring_expansion`: unconditional generator-escaped ring expansion
-   with ZERO twisted-tree hypothesis.
+4. `corollary1_5a_generator_escaped_ring_expansion` (and `_char2`): unconditional generator-escaped ring
+   expansion with ZERO twisted-tree hypothesis.
 5. `cantorFinset`, `cantor_uniform_twisted_tree_mass_lt_half`, and
-   `theorem1_4c_uniform_cantor_entropic_expansion`.
+   `corollary1_5b_uniform_cantor_entropic_expansion` (and `_char2`).
 -/
 
 @[expose] public section
@@ -1220,7 +1220,7 @@ given `r_basis : Fin f → TruncPoly F m` of valuation `N` whose `N`-th coeffici
 `N + 1 < δ₀ * m`, proves unconditionally that `H[X + Y] - H[X]`, `H[X + Y * Z] - H[X]`,
 `H[X + r_basis i * Z] - H[X]`, and `H[X + r_next * Z] - H[X]` CANNOT all be
 `≤ c_gen * f * m * log p`. -/
-theorem theorem1_4c_generator_escaped_ring_expansion
+theorem corollary1_5a_generator_escaped_ring_expansion
     {Ω : Type uΩ} {F : Type uF} {p m N : ℕ}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     [Fact p.Prime] [Field F] [Fintype F] [DecidableEq F] [CharP F p] [Algebra (ZMod p) F]
@@ -1377,7 +1377,7 @@ theorem theorem1_4c_generator_escaped_ring_expansion
 
 /-- **Corollary 1.5(a) Characteristic-2 Specialization** (`p = 2`, `C_PFR = 6`, `σ_2 = 1`,
 unconditional via `truncPoly_entropic_pfr_char2`, ZERO twisted-tree hypothesis). -/
-theorem theorem1_4c_generator_escaped_ring_expansion_char2
+theorem corollary1_5a_generator_escaped_ring_expansion_char2
     {Ω : Type uΩ} {F : Type uF} {m N : ℕ}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     [Field F] [Fintype F] [DecidableEq F] [CharP F 2] [Algebra (ZMod 2) F]
@@ -1902,7 +1902,7 @@ for `X, Y, Z` i.i.d. uniform on `cantorFinset D m` where `2 ≤ |D| < |F|` and `
 contained in any proper affine `E`-line `a + u E`, with `κ = log |D| / log |F|` and `η = 1 - κ`,
 for all sufficiently large `m`,
 `c_ent * f * m * log p < max (H[X + Y ; μ] - H[X ; μ]) (H[X + Y * Z ; μ] - H[X ; μ])`. -/
-theorem theorem1_4c_uniform_cantor_entropic_expansion
+theorem corollary1_5b_uniform_cantor_entropic_expansion
     {Ω : Type uΩ} {F : Type uF} {p m : ℕ}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     [Fact p.Prime] [Field F] [Fintype F] [DecidableEq F] [CharP F p] [Algebra (ZMod p) F]
@@ -2072,7 +2072,7 @@ theorem theorem1_4c_uniform_cantor_entropic_expansion
 
 /-- **Corollary 1.5(b) Characteristic-2 Specialization** (`p = 2`, `C_PFR = 6`, `σ_2 = 1`,
 unconditional uniform Cantor entropic expansion via `theorem1_4b_entropic_approx_subring_classification_char2`). -/
-theorem theorem1_4c_uniform_cantor_entropic_expansion_char2
+theorem corollary1_5b_uniform_cantor_entropic_expansion_char2
     {Ω : Type uΩ} {F : Type uF} {m : ℕ}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     [Field F] [Fintype F] [DecidableEq F] [CharP F 2] [Algebra (ZMod 2) F]

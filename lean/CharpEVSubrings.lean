@@ -4,7 +4,7 @@ public import CharpEVSubrings.ObstructionAtlas
 public import CharpEVSubrings.FrobeniusCoinConductor
 public import CharpEVSubrings.EntropicStabilizerCore
 public import CharpEVSubrings.EntropicRingClassification
-public import CharpEVSubrings.Theorem1Cores
+public import CharpEVSubrings.Section2AuxLemmas
 
 /-!
 # CharpEVSubrings: Root Umbrella Module & `#print axioms` Audit
@@ -14,7 +14,7 @@ Imports all five Tier 1 Lean 4.36.0 modules of `charp-erdos-volkmann-subrings` a
 three standard Lean foundational axioms `{propext, Classical.choice, Quot.sound}`.
 -/
 
--- Module 1: Theorem 1.1 Finite-Scale & Algebraic Cores (`Theorem1Cores.lean`)
+-- Module 1: Auxiliary Finite-Scale & Algebraic Lemmas Supporting Section 2 (`Section2AuxLemmas.lean`)
 #print axioms CharpEVSubrings.charP_add_pow_prime_pow
 #print axioms CharpEVSubrings.purely_inseparable_pow_mem
 #print axioms CharpEVSubrings.minimal_k_subring_surj_reduction
@@ -49,6 +49,7 @@ three standard Lean foundational axioms `{propext, Classical.choice, Quot.sound}
 #print axioms CharpEVSubrings.brauer_bound_le_L_mul_pred
 #print axioms CharpEVSubrings.sharpness_two_gen_conductor_bound
 #print axioms CharpEVSubrings.subring_ideal_conductor_of_residue_surj
+#print axioms CharpEVSubrings.nonunital_subring_generalized_conductor_no_residue_surj
 #print axioms CharpEVSubrings.subring_generalized_conductor_no_residue_surj
 #print axioms CharpEVSubrings.exact_subring_top_scale_dichotomy
 
@@ -71,8 +72,8 @@ three standard Lean foundational axioms `{propext, Classical.choice, Quot.sound}
 #print axioms CharpEVSubrings.entropic_ring_step23_core
 #print axioms CharpEVSubrings.theorem1_4b_entropic_approx_subring_classification
 #print axioms CharpEVSubrings.theorem1_4b_entropic_approx_subring_classification_char2
-#print axioms CharpEVSubrings.theorem1_4c_generator_escaped_ring_expansion
-#print axioms CharpEVSubrings.theorem1_4c_generator_escaped_ring_expansion_char2
+#print axioms CharpEVSubrings.corollary1_5a_generator_escaped_ring_expansion
+#print axioms CharpEVSubrings.corollary1_5a_generator_escaped_ring_expansion_char2
 #print axioms CharpEVSubrings.cantor_uniform_twisted_tree_mass_lt_half
-#print axioms CharpEVSubrings.theorem1_4c_uniform_cantor_entropic_expansion
-#print axioms CharpEVSubrings.theorem1_4c_uniform_cantor_entropic_expansion_char2
+#print axioms CharpEVSubrings.corollary1_5b_uniform_cantor_entropic_expansion
+#print axioms CharpEVSubrings.corollary1_5b_uniform_cantor_entropic_expansion_char2

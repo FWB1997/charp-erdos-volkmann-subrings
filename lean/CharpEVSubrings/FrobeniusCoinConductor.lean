@@ -353,34 +353,54 @@ end BrauerFrobenius
 
 section SubringConductor
 
+private lemma exists_exact_val_of_mem_closure_pos {F : Type*} {m : ℕ} [Field F]
+    (S : AddSubgroup (TruncPoly F m)) (hS_mul : ∀ x ∈ S, ∀ y ∈ S, x * y ∈ S)
+    (as : List ℕ)
+    (hvals : ∀ a ∈ as, ∃ (ha : a < m) (x : TruncPoly F m), x ∈ S ∧
+      (∀ j : Fin m, j.1 < a → x.coeff j = 0) ∧ x.coeff ⟨a, ha⟩ ≠ 0) :
+    ∀ n ∈ AddSubmonoid.closure (as.toFinset : Set ℕ), 0 < n → ∀ hn : n < m,
+      ∃ x ∈ S, (∀ j : Fin m, j.1 < n → x.coeff j = 0) ∧ x.coeff ⟨n, hn⟩ ≠ 0 := by
+  intro n hn_mem
+  induction hn_mem using AddSubmonoid.closure_induction with
+  | mem a ha =>
+    intro _ _
+    simp only [Finset.mem_coe, List.mem_toFinset] at ha
+    obtain ⟨_, x, hxS, hx0, hxne⟩ := hvals a ha
+    exact ⟨x, hxS, hx0, hxne⟩
+  | zero =>
+    intro h0 _
+    exact (lt_irrefl 0 h0).elim
+  | add u v _ _ hu hv =>
+    intro huv_pos huv_lt
+    by_cases hu0 : u = 0
+    · subst hu0
+      simpa using hv (by omega) (by omega)
+    · by_cases hv0 : v = 0
+      · subst hv0
+        simpa using hu (by omega) (by omega)
+      · obtain ⟨x, hxS, hx0, hxne⟩ := hu (by omega) (by omega)
+        obtain ⟨y, hyS, hy0, hyne⟩ := hv (by omega) (by omega)
+        refine ⟨x * y, hS_mul x hxS y hyS, ?_, ?_⟩
+        · intro j hj
+          exact coeff_mul_eq_zero_of_lower_zero hx0 hy0 j hj
+        · have hlead := coeff_mul_lead_of_lower_zero
+            (s := (⟨u, by omega⟩ : Fin m)) (k := (⟨v, by omega⟩ : Fin m)) hx0 hy0 huv_lt
+          rw [hlead]
+          exact mul_ne_zero hxne hyne
+
 private lemma exists_exact_val_of_mem_closure {F : Type*} {m : ℕ} [Field F]
     (S : Subring (TruncPoly F m)) (as : List ℕ)
     (hvals : ∀ a ∈ as, ∃ (ha : a < m) (x : TruncPoly F m), x ∈ S ∧
       (∀ j : Fin m, j.1 < a → x.coeff j = 0) ∧ x.coeff ⟨a, ha⟩ ≠ 0) :
     ∀ n ∈ AddSubmonoid.closure (as.toFinset : Set ℕ), ∀ hn : n < m,
       ∃ x ∈ S, (∀ j : Fin m, j.1 < n → x.coeff j = 0) ∧ x.coeff ⟨n, hn⟩ ≠ 0 := by
-  intro n hn_mem
-  induction hn_mem using AddSubmonoid.closure_induction with
-  | mem a ha =>
-    intro _
-    simp only [Finset.mem_coe, List.mem_toFinset] at ha
-    obtain ⟨_, x, hxS, hx0, hxne⟩ := hvals a ha
-    exact ⟨x, hxS, hx0, hxne⟩
-  | zero =>
-    intro h0
+  intro n hn_mem hn
+  by_cases hn0 : n = 0
+  · subst hn0
     refine ⟨1, S.one_mem, fun j hj => by omega, ?_⟩
     simp
-  | add u v _ _ hu hv =>
-    intro huv
-    obtain ⟨x, hxS, hx0, hxne⟩ := hu (by omega)
-    obtain ⟨y, hyS, hy0, hyne⟩ := hv (by omega)
-    refine ⟨x * y, S.mul_mem hxS hyS, ?_, ?_⟩
-    · intro j hj
-      exact coeff_mul_eq_zero_of_lower_zero hx0 hy0 j hj
-    · have hlead := coeff_mul_lead_of_lower_zero
-        (s := (⟨u, by omega⟩ : Fin m)) (k := (⟨v, by omega⟩ : Fin m)) hx0 hy0 huv
-      rw [hlead]
-      exact mul_ne_zero hxne hyne
+  · exact exists_exact_val_of_mem_closure_pos S.toAddSubgroup (fun _ hx _ hy => S.mul_mem hx hy)
+      as hvals n hn_mem (by omega) hn
 
 /-- Subring ideal conductor with residue surjectivity: if `S : Subring (TruncPoly F m)`
 has surjective residue map `S mod t = F` and contains elements of positive valuations `as`
@@ -436,21 +456,23 @@ theorem subring_ideal_conductor_of_residue_surj {F : Type*} {m : ℕ}
   intro z hz
   exact hdesc (m - min m (brauerBound as)) (min m (brauerBound as)) rfl le_rfl z hz
 
-private lemma zmod_smul_mem_subring {F : Type*} {m p : ℕ}
+private lemma zmod_smul_mem_addSubgroup {F : Type*} {m p : ℕ}
     [CommRing F] [Algebra (ZMod p) F] [Fact p.Prime]
-    (S : Subring (TruncPoly F m)) (a : ZMod p) {x : TruncPoly F m} (hx : x ∈ S) :
+    (S : AddSubgroup (TruncPoly F m)) (a : ZMod p) {x : TruncPoly F m} (hx : x ∈ S) :
     a • x ∈ S := by
   have hcast : ((a.val : ℕ) : ZMod p) = a := ZMod.natCast_zmod_val a
   rw [← hcast, Nat.cast_smul_eq_nsmul]
   exact S.nsmul_mem hx a.val
 
-/-- Generalized subring ideal conductor WITHOUT residue surjectivity:
-if `S : Subring (TruncPoly F m)` contains `f = finrank (ZMod p) F` elements of valuation `≥ N`
-whose degree-`N` coefficients form a `(ZMod p)`-basis of `F`, together with elements of positive
-valuations `as` with `gcd = 1`, then `filtIdeal (min m (N + brauerBound as)) ≤ S`. -/
-theorem subring_generalized_conductor_no_residue_surj {F : Type*} {m p N : ℕ}
+/-- Generalized NON-UNITAL subring ideal conductor WITHOUT residue surjectivity and WITHOUT
+assuming `1 ∈ S`: if `S : AddSubgroup (TruncPoly F m)` is closed under multiplication
+(`hS_mul`), contains `f = finrank (ZMod p) F` elements of valuation `≥ N` whose degree-`N`
+coefficients form a `(ZMod p)`-basis of `F`, together with elements of positive valuations `as`
+with `gcd = 1`, then `filtIdeal (min m (N + brauerBound as)) ≤ S`. -/
+theorem nonunital_subring_generalized_conductor_no_residue_surj {F : Type*} {m p N : ℕ}
     [Field F] [CharP F p] [Fact p.Prime] [Algebra (ZMod p) F] [Module.Finite (ZMod p) F]
-    (S : Subring (TruncPoly F m))
+    (S : AddSubgroup (TruncPoly F m))
+    (hS_mul : ∀ x ∈ S, ∀ y ∈ S, x * y ∈ S)
     (hN : N < m)
     (b : Module.Basis (Fin (Module.finrank (ZMod p) F)) (ZMod p) F)
     (w : Fin (Module.finrank (ZMod p) F) → TruncPoly F m)
@@ -482,47 +504,86 @@ theorem subring_generalized_conductor_no_residue_surj {F : Type*} {m p N : ℕ}
       have hrB : brauerBound as ≤ r := by omega
       have hrm : r < m := by omega
       have hNr : N + r = k := by omega
-      have hr_mem : r ∈ AddSubmonoid.closure (as.toFinset : Set ℕ) :=
-        brauer_frobenius_semigroup_cover as hne hpos r hrB (by rw [hgcd]; exact one_dvd r)
-      obtain ⟨y, hyS, hy0, hyne⟩ := exists_exact_val_of_mem_closure S as hvals r hr_mem hrm
-      let c : F := z.coeff ⟨k, hkm⟩ * (y.coeff ⟨r, hrm⟩)⁻¹
-      let u : TruncPoly F m := ∑ i, (b.repr c i) • w i
-      have huS : u ∈ S := S.sum_mem fun i _ => zmod_smul_mem_subring S (b.repr c i) (hwS i)
-      have hu0 : ∀ j : Fin m, j.1 < N → u.coeff j = 0 := by
-        intro j hj
-        have hsum : u.coeff j = ∑ i, (b.repr c i) • (w i).coeff j := by
-          change (coeffLin (K := ZMod p) j u) = _
-          simp [u, map_sum, map_smul]
-        rw [hsum]
-        exact Finset.sum_eq_zero fun i _ => by rw [hw0 i j hj, smul_zero]
-      have hulead : u.coeff ⟨N, hN⟩ = c := by
-        have hsum : u.coeff ⟨N, hN⟩ = ∑ i, (b.repr c i) • (w i).coeff ⟨N, hN⟩ := by
-          change (coeffLin (K := ZMod p) ⟨N, hN⟩ u) = _
-          simp [u, map_sum, map_smul]
-        rw [hsum]
-        simp_rw [hwlead]
-        exact b.sum_repr c
-      let v : TruncPoly F m := u * y
-      have hvS : v ∈ S := S.mul_mem huS hyS
-      have hzv_filt : z - v ∈ filtIdeal (K := F) (k + 1) := by
-        intro j hj
-        simp only [TruncPoly.sub_coeff, v]
-        rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | heq
-        · rw [hz j hlt, coeff_mul_eq_zero_of_lower_zero hu0 hy0 j (by omega), sub_zero]
-        · have hjk : j = ⟨N + r, by omega⟩ := Fin.ext (show j.1 = N + r by omega)
-          have hlead := coeff_mul_lead_of_lower_zero
-            (s := (⟨N, hN⟩ : Fin m)) (k := (⟨r, hrm⟩ : Fin m)) hu0 hy0
-            (show (⟨N, hN⟩ : Fin m).1 + (⟨r, hrm⟩ : Fin m).1 < m by dsimp; omega)
-          rw [hjk, hlead, hulead]
-          have hfin : (⟨N + r, by omega⟩ : Fin m) = ⟨k, hkm⟩ := Fin.ext hNr
-          rw [hfin]
-          simp [c, mul_assoc, inv_mul_cancel₀ hyne]
-      have hzvS : z - v ∈ S := ih (k + 1) (by omega) (by omega) (z - v) hzv_filt
-      have hz_eq : z = (z - v) + v := (sub_add_cancel z v).symm
-      rw [hz_eq]
-      exact S.add_mem hzvS hvS
+      have hbasis_comb : ∀ c : F, ∃ u ∈ S,
+          (∀ j : Fin m, j.1 < N → u.coeff j = 0) ∧ u.coeff ⟨N, hN⟩ = c := by
+        intro c
+        let u : TruncPoly F m := ∑ i, (b.repr c i) • w i
+        refine ⟨u, S.sum_mem fun i _ => zmod_smul_mem_addSubgroup S (b.repr c i) (hwS i), ?_, ?_⟩
+        · intro j hj
+          have hsum : u.coeff j = ∑ i, (b.repr c i) • (w i).coeff j := by
+            change (coeffLin (K := ZMod p) j u) = _
+            simp [u, map_sum, map_smul]
+          rw [hsum]
+          exact Finset.sum_eq_zero fun i _ => by rw [hw0 i j hj, smul_zero]
+        · have hsum : u.coeff ⟨N, hN⟩ = ∑ i, (b.repr c i) • (w i).coeff ⟨N, hN⟩ := by
+            change (coeffLin (K := ZMod p) ⟨N, hN⟩ u) = _
+            simp [u, map_sum, map_smul]
+          rw [hsum]
+          simp_rw [hwlead]
+          exact b.sum_repr c
+      by_cases hr0 : r = 0
+      · -- Case k = N: directly form linear combination of w i in S (NO 1 ∈ S required!)
+        have hkN : k = N := by omega
+        obtain ⟨v, hvS, hv0, hvlead⟩ := hbasis_comb (z.coeff ⟨k, hkm⟩)
+        have hzv_filt : z - v ∈ filtIdeal (K := F) (k + 1) := by
+          intro j hj
+          simp only [TruncPoly.sub_coeff]
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | heq
+          · rw [hz j hlt, hv0 j (by omega), sub_zero]
+          · have hjk : j = ⟨N, hN⟩ := Fin.ext (heq.trans hkN)
+            have hjk' : j = ⟨k, hkm⟩ := Fin.ext heq
+            rw [hjk, hvlead, ← hjk, hjk', sub_self]
+        have hzvS : z - v ∈ S := ih (k + 1) (by omega) (by omega) (z - v) hzv_filt
+        have hz_eq : z = (z - v) + v := (sub_add_cancel z v).symm
+        rw [hz_eq]
+        exact S.add_mem hzvS hvS
+      · -- Case k > N (r > 0): nonempty product y ∈ S of valuation r, then v = u * y ∈ S!
+        have hr_mem : r ∈ AddSubmonoid.closure (as.toFinset : Set ℕ) :=
+          brauer_frobenius_semigroup_cover as hne hpos r hrB (by rw [hgcd]; exact one_dvd r)
+        obtain ⟨y, hyS, hy0, hyne⟩ :=
+          exists_exact_val_of_mem_closure_pos S hS_mul as hvals r hr_mem (by omega) hrm
+        let c : F := z.coeff ⟨k, hkm⟩ * (y.coeff ⟨r, hrm⟩)⁻¹
+        obtain ⟨u, huS, hu0, hulead⟩ := hbasis_comb c
+        let v : TruncPoly F m := u * y
+        have hvS : v ∈ S := hS_mul u huS y hyS
+        have hzv_filt : z - v ∈ filtIdeal (K := F) (k + 1) := by
+          intro j hj
+          simp only [TruncPoly.sub_coeff, v]
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | heq
+          · rw [hz j hlt, coeff_mul_eq_zero_of_lower_zero hu0 hy0 j (by omega), sub_zero]
+          · have hjk : j = ⟨N + r, by omega⟩ := Fin.ext (show j.1 = N + r by omega)
+            have hlead := coeff_mul_lead_of_lower_zero
+              (s := (⟨N, hN⟩ : Fin m)) (k := (⟨r, hrm⟩ : Fin m)) hu0 hy0
+              (show (⟨N, hN⟩ : Fin m).1 + (⟨r, hrm⟩ : Fin m).1 < m by dsimp; omega)
+            rw [hjk, hlead, hulead]
+            have hfin : (⟨N + r, by omega⟩ : Fin m) = ⟨k, hkm⟩ := Fin.ext hNr
+            rw [hfin]
+            simp [c, mul_assoc, inv_mul_cancel₀ hyne]
+        have hzvS : z - v ∈ S := ih (k + 1) (by omega) (by omega) (z - v) hzv_filt
+        have hz_eq : z = (z - v) + v := (sub_add_cancel z v).symm
+        rw [hz_eq]
+        exact S.add_mem hzvS hvS
   intro z hz
   exact hdesc (m - min m (N + brauerBound as)) (min m (N + brauerBound as)) rfl le_rfl z hz
+
+/-- Unital specialization of `nonunital_subring_generalized_conductor_no_residue_surj`
+for `S : Subring (TruncPoly F m)`. -/
+theorem subring_generalized_conductor_no_residue_surj {F : Type*} {m p N : ℕ}
+    [Field F] [CharP F p] [Fact p.Prime] [Algebra (ZMod p) F] [Module.Finite (ZMod p) F]
+    (S : Subring (TruncPoly F m))
+    (hN : N < m)
+    (b : Module.Basis (Fin (Module.finrank (ZMod p) F)) (ZMod p) F)
+    (w : Fin (Module.finrank (ZMod p) F) → TruncPoly F m)
+    (hwS : ∀ i, w i ∈ S)
+    (hw0 : ∀ i, ∀ j : Fin m, j.1 < N → (w i).coeff j = 0)
+    (hwlead : ∀ i, (w i).coeff ⟨N, hN⟩ = b i)
+    (as : List ℕ) (hne : as ≠ []) (hpos : ∀ a ∈ as, 0 < a)
+    (hgcd : as.foldr Nat.gcd 0 = 1)
+    (hvals : ∀ a ∈ as, ∃ (ha : a < m) (x : TruncPoly F m), x ∈ S ∧
+      (∀ j : Fin m, j.1 < a → x.coeff j = 0) ∧ x.coeff ⟨a, ha⟩ ≠ 0) :
+    ∀ z : TruncPoly F m, z ∈ filtIdeal (K := F) (min m (N + brauerBound as)) → z ∈ S :=
+  nonunital_subring_generalized_conductor_no_residue_surj S.toAddSubgroup
+    (fun _ hx _ hy => S.mul_mem hx hy) hN b w hwS hw0 hwlead as hne hpos hgcd hvals
 
 /-- Exact subring top-scale dichotomy: if `|S| ≤ |F|^{(1 - η) m}` with `0 < η < 1`, then
 at scale `L = ⌊√(η m)⌋`, `S` cannot simultaneously have residue surjectivity `S mod t = F`
